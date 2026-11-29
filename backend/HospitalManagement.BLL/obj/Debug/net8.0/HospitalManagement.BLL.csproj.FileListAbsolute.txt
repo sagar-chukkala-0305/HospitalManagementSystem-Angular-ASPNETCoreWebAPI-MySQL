@@ -1,0 +1,17 @@
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.BLL\obj\Debug\net8.0\HospitalManagement.BLL.GeneratedMSBuildEditorConfig.editorconfig
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.BLL\obj\Debug\net8.0\HospitalManagement.BLL.AssemblyInfoInputs.cache
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.BLL\obj\Debug\net8.0\HospitalManagement.BLL.AssemblyInfo.cs
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.BLL\obj\Debug\net8.0\HospitalManagement.BLL.csproj.CoreCompileInputs.cache
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.BLL\obj\Debug\net8.0\HospitalManagement.BLL.csproj.AssemblyReference.cache
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.BLL\bin\Debug\net8.0\HospitalManagement.BLL.deps.json
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.BLL\bin\Debug\net8.0\HospitalManagement.BLL.dll
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.BLL\bin\Debug\net8.0\HospitalManagement.BLL.pdb
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.BLL\bin\Debug\net8.0\HospitalManagement.DAL.dll
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.BLL\bin\Debug\net8.0\HospitalManagement.DTO.dll
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.BLL\bin\Debug\net8.0\HospitalManagement.DAL.pdb
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.BLL\bin\Debug\net8.0\HospitalManagement.DTO.pdb
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.BLL\obj\Debug\net8.0\Hospital.FD256101.Up2Date
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.BLL\obj\Debug\net8.0\HospitalManagement.BLL.dll
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.BLL\obj\Debug\net8.0\refint\HospitalManagement.BLL.dll
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.BLL\obj\Debug\net8.0\HospitalManagement.BLL.pdb
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.BLL\obj\Debug\net8.0\ref\HospitalManagement.BLL.dll

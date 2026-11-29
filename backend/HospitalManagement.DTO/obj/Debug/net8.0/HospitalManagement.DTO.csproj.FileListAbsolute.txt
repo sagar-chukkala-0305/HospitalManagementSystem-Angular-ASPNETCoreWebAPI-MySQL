@@ -1,0 +1,13 @@
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DTO\bin\Debug\net8.0\HospitalManagement.DTO.deps.json
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DTO\bin\Debug\net8.0\HospitalManagement.DTO.dll
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DTO\bin\Debug\net8.0\HospitalManagement.DTO.pdb
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DTO\obj\Debug\net8.0\HospitalManagement.DTO.csproj.AssemblyReference.cache
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DTO\obj\Debug\net8.0\HospitalManagement.DTO.GeneratedMSBuildEditorConfig.editorconfig
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DTO\obj\Debug\net8.0\HospitalManagement.DTO.AssemblyInfoInputs.cache
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DTO\obj\Debug\net8.0\HospitalManagement.DTO.AssemblyInfo.cs
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DTO\obj\Debug\net8.0\HospitalManagement.DTO.csproj.CoreCompileInputs.cache
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DTO\obj\Debug\net8.0\HospitalManagement.DTO.dll
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DTO\obj\Debug\net8.0\refint\HospitalManagement.DTO.dll
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DTO\obj\Debug\net8.0\HospitalManagement.DTO.pdb
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DTO\obj\Debug\net8.0\ref\HospitalManagement.DTO.dll
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DTO\obj\Debug\net8.0\Hospital.BAB07F19.Up2Date

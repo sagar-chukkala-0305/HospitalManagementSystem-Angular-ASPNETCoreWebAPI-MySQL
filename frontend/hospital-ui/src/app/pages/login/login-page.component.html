@@ -1,0 +1,113 @@
+<main class="login-page">
+  <section class="login-brand-panel" aria-label="Hospital Management System">
+    <a class="brand-lockup" routerLink="/login" aria-label="Hospital Management System home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M13 5h6v8h8v6h-8v8h-6v-8H5v-6h8V5Z" fill="currentColor" />
+        </svg>
+      </span>
+      <span class="brand-name">HMS<span>+</span></span>
+    </a>
+
+    <div class="brand-message">
+      <span class="brand-eyebrow">Hospital operations platform</span>
+      <h1>Better care starts with a <span>connected team.</span></h1>
+      <p>One secure workspace for the people and services that keep your hospital moving.</p>
+    </div>
+
+    <div class="brand-footer">
+      <span class="brand-status" aria-hidden="true"></span>
+      Secure access for your healthcare team
+    </div>
+  </section>
+
+  <section class="login-content">
+    <div class="login-card">
+      <div class="mobile-brand-lockup" aria-hidden="true">
+        <span class="brand-mark">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M13 5h6v8h8v6h-8v8h-6v-8H5v-6h8V5Z" fill="currentColor" />
+          </svg>
+        </span>
+        <span class="brand-name">HMS<span>+</span></span>
+      </div>
+
+      <div class="login-heading">
+        <span class="login-eyebrow">Welcome back</span>
+        <h2>Sign in to your account</h2>
+        <p>Enter your credentials to continue to your workspace.</p>
+      </div>
+
+      <div class="login-alert" *ngIf="error" role="alert">
+        <span class="alert-icon" aria-hidden="true">!</span>
+        <span>{{ error }}</span>
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+        <div class="form-field">
+          <label for="username">Username</label>
+          <div class="input-wrap" [class.input-invalid]="loginForm.get('username')?.invalid && loginForm.get('username')?.touched">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="8" r="3.5"></circle>
+              <path d="M5 20c.5-3.3 2.8-5 7-5s6.5 1.7 7 5"></path>
+            </svg>
+            <input
+              id="username"
+              type="text"
+              formControlName="username"
+              placeholder="Enter your username"
+              autocomplete="username"
+              [attr.aria-invalid]="loginForm.get('username')?.invalid && loginForm.get('username')?.touched">
+          </div>
+          <span class="field-error" *ngIf="loginForm.get('username')?.invalid && loginForm.get('username')?.touched">
+            Please enter your username.
+          </span>
+        </div>
+
+        <div class="form-field">
+          <label for="password">Password</label>
+          <div class="input-wrap" [class.input-invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="4.5" y="10" width="15" height="10" rx="2"></rect>
+              <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"></path>
+            </svg>
+            <input
+              id="password"
+              type="password"
+              formControlName="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              [attr.aria-invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+          </div>
+          <span class="field-error" *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+            Please enter your password.
+          </span>
+        </div>
+
+        <label class="remember-option" for="rememberMe">
+          <input id="rememberMe" type="checkbox" formControlName="rememberMe">
+          <span class="custom-checkbox" aria-hidden="true"></span>
+          <span>Remember me on this device</span>
+        </label>
+
+        <button class="login-submit" type="submit" [disabled]="loading || loginForm.invalid">
+          <span class="loading-spinner" *ngIf="loading" aria-hidden="true"></span>
+          <span>{{ loading ? 'Signing in...' : 'Sign in securely' }}</span>
+          <svg *ngIf="!loading" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4 10h11m-4-4 4 4-4 4"></path>
+          </svg>
+        </button>
+      </form>
+
+      <p class="login-security-note">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <rect x="4" y="8.5" width="12" height="9" rx="2"></rect>
+          <path d="M6.5 8.5V6a3.5 3.5 0 0 1 7 0v2.5"></path>
+        </svg>
+        Your connection is protected with secure authentication.
+      </p>
+    </div>
+
+    <footer class="login-footer">Copyright {{ currentYear }} Hospital Management System</footer>
+  </section>
+</main>

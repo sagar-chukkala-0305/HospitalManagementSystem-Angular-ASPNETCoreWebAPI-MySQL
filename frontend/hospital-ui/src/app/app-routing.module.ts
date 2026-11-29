@@ -1,0 +1,92 @@
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { LoginPageComponent } from './pages/login/login-page.component';
+import { PortalSelectionPageComponent } from './pages/portal-selection/portal-selection-page.component';
+import { FacilitySelectionPageComponent } from './pages/facility-selection/facility-selection-page.component';
+import { MainLayoutComponent } from './layouts/main-layout/main-layout.component';
+import { DashboardComponent } from './pages/dashboard/dashboard.component';
+import { PatientsComponent } from './pages/patients/patients.component';
+import { AppointmentsComponent } from './pages/appointments/appointments.component';
+import { EncountersComponent } from './pages/encounters/encounters.component';
+import { ProvidersComponent } from './pages/providers/providers.component';
+import { MedicationsComponent } from './pages/medications/medications.component';
+import { LaboratoryComponent } from './pages/laboratory/laboratory.component';
+import { BillingComponent } from './pages/billing/billing.component';
+import { ResourcePageComponent } from './pages/resource-page/resource-page.component';
+import { AuthGuard } from './core/auth.guard';
+
+const routes: Routes = [
+  { path: '', redirectTo: '/login', pathMatch: 'full' },
+  { path: 'login', component: LoginPageComponent },
+  {
+    path: 'portal-selection',
+    component: PortalSelectionPageComponent,
+    canActivate: [AuthGuard],
+    data: { requiresAuthentication: true }
+  },
+  {
+    path: 'facility-selection',
+    component: FacilitySelectionPageComponent,
+    canActivate: [AuthGuard],
+    data: { requiresAuthentication: true, requiresPortal: true }
+  },
+  {
+    path: '',
+    component: MainLayoutComponent,
+    canActivate: [AuthGuard],
+    canActivateChild: [AuthGuard],
+    data: { requiresAuthentication: true, requiresPortal: true, requiresFacility: true },
+    children: [
+      { path: 'dashboard', component: DashboardComponent },
+      { path: 'patients', component: PatientsComponent },
+      { path: 'appointments', component: AppointmentsComponent },
+      { path: 'encounters', component: EncountersComponent },
+      { path: 'providers', component: ProvidersComponent },
+      { path: 'medications', component: MedicationsComponent },
+      { path: 'labs', component: LaboratoryComponent },
+      { path: 'bills', component: BillingComponent },
+      {
+        path: 'users',
+        component: ResourcePageComponent,
+        data: { title: 'Users', endpoint: 'central/users', resource: 'users' }
+      },
+      {
+        path: 'facilities',
+        component: ResourcePageComponent,
+        data: { title: 'Facilities', endpoint: 'central/facilities', resource: 'facilities' }
+      },
+      {
+        path: 'portals',
+        component: ResourcePageComponent,
+        data: { title: 'Portals', endpoint: 'central/portals', resource: 'portals' }
+      },
+      ...['userfacilities', 'specialties', 'userspecialties', 'roles', 'userroles',
+        'sessions', 'userlogintracking', 'authentication', 'authorization'].map(resource => ({
+          path: resource,
+          component: ResourcePageComponent,
+          data: { title: titleFromResource(resource), endpoint: `central/${resource}`, resource }
+        }))
+    ]
+  },
+  { path: '**', redirectTo: '/login' }
+];
+
+function titleFromResource(resource: string): string {
+  const labels: Record<string, string> = {
+    userfacilities: 'User Facilities',
+    userspecialties: 'User Specialties',
+    userroles: 'User Roles',
+    userlogintracking: 'User Login Tracking'
+  };
+  if (labels[resource]) return labels[resource];
+
+  return resource
+    .replace(/[_-]/g, ' ')
+    .replace(/^./, first => first.toUpperCase());
+}
+
+@NgModule({
+  imports: [RouterModule.forRoot(routes)],
+  exports: [RouterModule]
+})
+export class AppRoutingModule { }

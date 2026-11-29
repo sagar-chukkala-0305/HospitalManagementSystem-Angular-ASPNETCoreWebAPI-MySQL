@@ -1,0 +1,107 @@
+<section class="dashboard-page">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">FACILITY OVERVIEW</p>
+      <h1>Dashboard</h1>
+      <p class="page-description">A live snapshot of activity across your selected facility.</p>
+    </div>
+    <button class="refresh-button" type="button" [disabled]="loading" (click)="loadDashboardData()">
+      <span aria-hidden="true">↻</span>
+      Refresh
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="loading-panel" role="status" aria-live="polite">
+    <span class="loading-indicator"></span>
+    <span>Loading your facility overview...</span>
+  </div>
+
+  <div *ngIf="error" class="error-panel" role="alert">
+    <div>
+      <strong>Dashboard unavailable</strong>
+      <p>{{ error }}</p>
+    </div>
+    <button type="button" (click)="loadDashboardData()">Try again</button>
+  </div>
+
+  <ng-container *ngIf="!loading && !error">
+    <div class="metric-grid">
+      <article class="metric-card patients-card">
+        <div class="metric-card-top">
+          <span class="metric-icon" aria-hidden="true">PT</span>
+          <span class="metric-status">ACTIVE RECORDS</span>
+        </div>
+        <p class="metric-label">Patients</p>
+        <strong class="metric-value">{{ dashboardData.totalPatients | number }}</strong>
+        <p class="metric-note">Active patient records</p>
+      </article>
+
+      <article class="metric-card providers-card">
+        <div class="metric-card-top">
+          <span class="metric-icon" aria-hidden="true">PR</span>
+          <span class="metric-status">CARE TEAM</span>
+        </div>
+        <p class="metric-label">Providers</p>
+        <strong class="metric-value">{{ dashboardData.totalProviders | number }}</strong>
+        <p class="metric-note">Active providers at this facility</p>
+      </article>
+
+      <article class="metric-card appointments-card">
+        <div class="metric-card-top">
+          <span class="metric-icon" aria-hidden="true">AP</span>
+          <span class="metric-status">ALL SCHEDULED</span>
+        </div>
+        <p class="metric-label">Appointments</p>
+        <strong class="metric-value">{{ dashboardData.totalAppointments | number }}</strong>
+        <p class="metric-note">Appointments on record</p>
+      </article>
+
+      <article class="metric-card today-card">
+        <div class="metric-card-top">
+          <span class="metric-icon" aria-hidden="true">TD</span>
+          <span class="metric-status">TODAY</span>
+        </div>
+        <p class="metric-label">Today's appointments</p>
+        <strong class="metric-value">{{ dashboardData.todaysAppointments | number }}</strong>
+        <p class="metric-note">Scheduled for today</p>
+      </article>
+
+      <article class="metric-card encounters-card">
+        <div class="metric-card-top">
+          <span class="metric-icon" aria-hidden="true">EN</span>
+          <span class="metric-status">CLINICAL ACTIVITY</span>
+        </div>
+        <p class="metric-label">Encounters</p>
+        <strong class="metric-value">{{ dashboardData.totalEncounters | number }}</strong>
+        <p class="metric-note">Encounters on record</p>
+      </article>
+
+      <article class="metric-card labs-card">
+        <div class="metric-card-top">
+          <span class="metric-icon" aria-hidden="true">LB</span>
+          <span class="metric-status">NEEDS FOLLOW-UP</span>
+        </div>
+        <p class="metric-label">Pending laboratory</p>
+        <strong class="metric-value">{{ dashboardData.pendingLabs | number }}</strong>
+        <p class="metric-note">Ordered or collected tests</p>
+      </article>
+
+      <article class="metric-card billing-card">
+        <div class="metric-card-top">
+          <span class="metric-icon" aria-hidden="true">$</span>
+          <span class="metric-status">UNPAID BALANCE</span>
+        </div>
+        <p class="metric-label">Outstanding balance</p>
+        <strong class="metric-value balance-value">{{ dashboardData.outstandingBalance | number:'1.2-2' }}</strong>
+        <p class="metric-note">Across open and partially paid bills</p>
+      </article>
+    </div>
+
+    <div class="dashboard-footnote">
+      <span class="footnote-indicator"></span>
+      <span>Metrics are scoped to your selected facility.</span>
+      <span class="footnote-separator">•</span>
+      <span>Use the navigation to open detailed records.</span>
+    </div>
+  </ng-container>
+</section>

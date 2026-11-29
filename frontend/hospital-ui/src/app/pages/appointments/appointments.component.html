@@ -1,0 +1,274 @@
+<section class="appointments-page">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">CLINICAL OPERATIONS</p>
+      <h1>Appointments</h1>
+      <p class="page-description">Appointments scheduled for the selected facility.</p>
+    </div>
+    <div class="appointment-actions">
+      <label class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.8"></circle>
+          <path d="m16 16 4.5 4.5"></path>
+        </svg>
+        <input
+          type="search"
+          aria-label="Search appointments"
+          placeholder="Search appointments"
+          [value]="searchTerm"
+          (input)="onSearchInput($event)"
+          (keyup.enter)="loadAppointments()">
+      </label>
+      <button class="search-button" type="button" [disabled]="loading" (click)="loadAppointments()">Search</button>
+      <button
+        class="refresh-button"
+        type="button"
+        aria-label="Refresh appointment list"
+        title="Refresh appointment list"
+        [disabled]="loading"
+        (click)="loadAppointments()">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M20 7v5h-5"></path>
+          <path d="M4.8 9a7.5 7.5 0 0 1 12.8-2L20 12M4 17v-5h5"></path>
+          <path d="M19.2 15a7.5 7.5 0 0 1-12.8 2L4 12"></path>
+        </svg>
+        <span>Refresh</span>
+      </button>
+      <button class="add-button" type="button" (click)="openCreate()">
+        <span aria-hidden="true">+</span> Add appointment
+      </button>
+    </div>
+  </div>
+
+  <div class="success-toast" *ngIf="message" role="status" aria-live="polite">
+    <span class="toast-mark" aria-hidden="true">✓</span>
+    <span>{{ message }}</span>
+    <button type="button" aria-label="Dismiss message" (click)="dismissMessage()">×</button>
+  </div>
+
+  <div class="loading-panel" *ngIf="loading" role="status" aria-live="polite">
+    <span class="loading-indicator"></span>
+    <span>Loading appointments...</span>
+  </div>
+
+  <div class="error-panel" *ngIf="error" role="alert">
+    <div>
+      <strong>Could not load appointments</strong>
+      <p>{{ error }}</p>
+    </div>
+    <button type="button" (click)="loadAppointments()">Try again</button>
+  </div>
+
+  <div class="records-panel" *ngIf="!loading && !error">
+    <div class="records-toolbar">
+      <div>
+        <strong>Appointment directory</strong>
+        <span>{{ totalCount }} {{ totalCount === 1 ? 'record' : 'records' }}</span>
+      </div>
+      <span class="facility-scope"><span></span> Selected facility</span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Appointment</th>
+            <th>Patient</th>
+            <th>Provider</th>
+            <th>Facility</th>
+            <th>Date and time</th>
+            <th>Type</th>
+            <th>Reason</th>
+            <th>Status</th>
+            <th class="actions-heading">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let appointment of appointments">
+            <td class="record-number">APT-{{ appointment.appointmentId }}</td>
+            <td class="person-name">{{ appointment.patientName || ('Patient #' + appointment.patientId) }}</td>
+            <td>{{ appointment.providerName || ('Provider #' + appointment.providerId) }}</td>
+            <td>{{ appointment.facilityName || 'Facility unavailable' }}</td>
+            <td>{{ displayDate(appointment.appointmentDate) }}</td>
+            <td>{{ appointment.appointmentType || '-' }}</td>
+            <td class="reason-cell" [title]="appointment.reason">{{ appointment.reason || '-' }}</td>
+            <td>
+              <span class="status-badge" [ngClass]="appointment.status.toLowerCase().replace(' ', '-')">
+                {{ appointment.status }}
+              </span>
+            </td>
+            <td class="row-actions">
+              <button
+                type="button"
+                class="view-action"
+                [attr.aria-label]="'View appointment ' + appointment.appointmentId"
+                (click)="openView(appointment)">View</button>
+              <button
+                type="button"
+                class="edit-action"
+                [disabled]="!canModify(appointment)"
+                [attr.aria-label]="'Edit appointment ' + appointment.appointmentId"
+                (click)="openEdit(appointment)">Edit</button>
+              <button
+                type="button"
+                class="delete-action"
+                [disabled]="!canModify(appointment)"
+                [attr.aria-label]="'Cancel appointment ' + appointment.appointmentId"
+                (click)="openDelete(appointment)">Cancel</button>
+            </td>
+          </tr>
+          <tr *ngIf="appointments.length === 0">
+            <td colspan="9">
+              <div class="empty-state">
+                <span class="empty-icon" aria-hidden="true">AP</span>
+                <strong>No appointments found</strong>
+                <p>{{ searchTerm ? 'Try another search term.' : 'No appointments are scheduled for this facility yet.' }}</p>
+                <button type="button" (click)="openCreate()">Schedule the first appointment</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination-bar" *ngIf="totalPages > 1">
+      <span>Page {{ pageNumber }} of {{ totalPages }}</span>
+      <div>
+        <button type="button" [disabled]="loading || pageNumber <= 1" (click)="changePage(pageNumber - 1)">Previous</button>
+        <button type="button" [disabled]="loading || pageNumber >= totalPages" (click)="changePage(pageNumber + 1)">Next</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="modal-backdrop" *ngIf="modalMode" (click)="onBackdropClick($event)">
+  <section class="appointment-modal" [class.appointment-modal-wide]="modalMode === 'create' || modalMode === 'edit' || modalMode === 'view'" role="dialog" aria-modal="true" aria-labelledby="appointment-modal-title">
+    <header class="modal-header">
+      <div>
+        <p class="modal-eyebrow">
+          {{ modalMode === 'delete' ? 'CONFIRM ACTION' : modalMode === 'view' ? 'APPOINTMENT RECORD' : 'APPOINTMENT MANAGEMENT' }}
+        </p>
+        <h2 id="appointment-modal-title">
+          {{ modalMode === 'create' ? 'Add appointment' : modalMode === 'edit' ? 'Edit appointment' : modalMode === 'view' ? 'Appointment details' : 'Cancel appointment?' }}
+        </h2>
+      </div>
+      <button class="modal-close" type="button" aria-label="Close dialog" [disabled]="saving" (click)="closeModal()">×</button>
+    </header>
+
+    <div class="modal-error" *ngIf="modalError" role="alert">{{ modalError }}</div>
+
+    <div class="modal-loading" *ngIf="modalLoading" role="status">
+      <span class="loading-indicator"></span> Loading appointment and facility records...
+    </div>
+
+    <ng-container *ngIf="!modalLoading">
+      <ng-container *ngIf="modalMode === 'create' || modalMode === 'edit'">
+        <form class="appointment-form" [formGroup]="appointmentForm" (ngSubmit)="saveAppointment()">
+          <div class="form-section">
+            <h3>Appointment information</h3>
+            <div class="form-grid">
+              <label class="form-field">
+                <span>Patient <b>*</b></span>
+                <select formControlName="patientId">
+                  <option [ngValue]="null">Select a patient</option>
+                  <option *ngFor="let patient of availablePatients" [ngValue]="patient.patientId">
+                    {{ patient.medicalRecordNumber }} — {{ patient.firstName }} {{ patient.lastName }}
+                  </option>
+                </select>
+                <small class="field-error" *ngIf="appointmentForm.get('patientId')?.touched && appointmentForm.get('patientId')?.invalid">Select an active patient in this facility.</small>
+              </label>
+              <label class="form-field">
+                <span>Provider <b>*</b></span>
+                <select formControlName="providerId">
+                  <option [ngValue]="null">Select a provider</option>
+                  <option *ngFor="let provider of availableProviders" [ngValue]="provider.providerId">
+                    {{ provider.firstName }} {{ provider.lastName }}{{ provider.specialty ? ' — ' + provider.specialty : '' }}
+                  </option>
+                </select>
+                <small class="field-error" *ngIf="appointmentForm.get('providerId')?.touched && appointmentForm.get('providerId')?.invalid">Select an active provider in this facility.</small>
+              </label>
+              <label class="form-field">
+                <span>Date and time <b>*</b></span>
+                <input type="datetime-local" formControlName="appointmentDate">
+                <small class="field-error" *ngIf="appointmentForm.get('appointmentDate')?.touched && appointmentForm.get('appointmentDate')?.invalid">Choose an appointment date and time.</small>
+              </label>
+              <label class="form-field">
+                <span>Appointment type <b>*</b></span>
+                <select formControlName="appointmentType">
+                  <option value="Consultation">Consultation</option>
+                  <option value="Follow-up">Follow-up</option>
+                  <option value="Check-up">Check-up</option>
+                  <option value="Procedure">Procedure</option>
+                  <option value="Other">Other</option>
+                </select>
+              </label>
+              <label class="form-field">
+                <span>Status</span>
+                <select formControlName="status">
+                  <option value="Scheduled">Scheduled</option>
+                  <option value="Confirmed">Confirmed</option>
+                  <option value="Completed">Completed</option>
+                  <option value="No Show">No Show</option>
+                </select>
+              </label>
+              <label class="form-field form-field-full">
+                <span>Reason <b>*</b></span>
+                <input formControlName="reason" maxlength="500" autocomplete="off">
+                <small class="field-error" *ngIf="appointmentForm.get('reason')?.touched && appointmentForm.get('reason')?.invalid">Enter a reason for the appointment.</small>
+              </label>
+              <label class="form-field form-field-full">
+                <span>Notes</span>
+                <textarea formControlName="notes" rows="3" maxlength="2000"></textarea>
+              </label>
+            </div>
+          </div>
+          <footer class="modal-footer">
+            <button class="secondary-button" type="button" [disabled]="saving" (click)="closeModal()">Cancel</button>
+            <button class="primary-button" type="submit" [disabled]="saving || appointmentForm.invalid">
+              <span class="button-spinner" *ngIf="saving"></span>
+              {{ saving ? 'Saving...' : modalMode === 'edit' ? 'Save changes' : 'Create appointment' }}
+            </button>
+          </footer>
+        </form>
+      </ng-container>
+
+      <ng-container *ngIf="modalMode === 'view' && selectedAppointment as appointment">
+        <div class="appointment-details">
+          <div class="detail-section">
+            <h3>Appointment information</h3>
+            <div class="detail-grid">
+              <div class="detail-item"><span>Appointment</span><strong>APT-{{ appointment.appointmentId }}</strong></div>
+              <div class="detail-item"><span>Status</span><strong>{{ appointment.status }}</strong></div>
+              <div class="detail-item"><span>Patient</span><strong>{{ appointment.patientName }}</strong></div>
+              <div class="detail-item"><span>Provider</span><strong>{{ appointment.providerName }}</strong></div>
+              <div class="detail-item"><span>Facility</span><strong>{{ appointment.facilityName }}</strong></div>
+              <div class="detail-item"><span>Date and time</span><strong>{{ displayDate(appointment.appointmentDate) }}</strong></div>
+              <div class="detail-item"><span>Type</span><strong>{{ appointment.appointmentType }}</strong></div>
+              <div class="detail-item"><span>Reason</span><strong>{{ appointment.reason }}</strong></div>
+              <div class="detail-item detail-item-full"><span>Notes</span><strong>{{ appointment.notes || 'Not provided' }}</strong></div>
+              <div class="detail-item"><span>Created</span><strong>{{ displayDate(appointment.createdOn) }}</strong></div>
+              <div class="detail-item"><span>Last updated</span><strong>{{ displayDate(appointment.updatedOn) }}</strong></div>
+            </div>
+          </div>
+        </div>
+        <footer class="modal-footer">
+          <button class="secondary-button" type="button" (click)="closeModal()">Close</button>
+          <button class="primary-button" type="button" [disabled]="!canModify(appointment)" (click)="openEdit(appointment)">Edit appointment</button>
+        </footer>
+      </ng-container>
+
+      <ng-container *ngIf="modalMode === 'delete' && selectedAppointment as appointment">
+        <div class="cancel-confirmation">
+          <span class="cancel-icon" aria-hidden="true">!</span>
+          <p>Cancel appointment <strong>APT-{{ appointment.appointmentId }}</strong> for <strong>{{ appointment.patientName }}</strong>?</p>
+          <p class="cancel-note">The appointment will be marked cancelled and kept in the facility's history.</p>
+        </div>
+        <footer class="modal-footer">
+          <button class="secondary-button" type="button" [disabled]="saving" (click)="closeModal()">Keep appointment</button>
+          <button class="danger-button" type="button" [disabled]="saving" (click)="confirmCancel()">
+            <span class="button-spinner" *ngIf="saving"></span>
+            {{ saving ? 'Cancelling...' : 'Cancel appointment' }}
+          </button>
+        </footer>
+      </ng-container>
+    </ng-container>
+  </section>
+</div>

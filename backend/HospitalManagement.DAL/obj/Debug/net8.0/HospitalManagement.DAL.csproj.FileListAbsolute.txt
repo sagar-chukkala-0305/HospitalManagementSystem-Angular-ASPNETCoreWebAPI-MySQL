@@ -1,0 +1,15 @@
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DAL\obj\Debug\net8.0\HospitalManagement.DAL.csproj.AssemblyReference.cache
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DAL\obj\Debug\net8.0\HospitalManagement.DAL.GeneratedMSBuildEditorConfig.editorconfig
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DAL\obj\Debug\net8.0\HospitalManagement.DAL.AssemblyInfoInputs.cache
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DAL\obj\Debug\net8.0\HospitalManagement.DAL.AssemblyInfo.cs
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DAL\obj\Debug\net8.0\HospitalManagement.DAL.csproj.CoreCompileInputs.cache
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DAL\bin\Debug\net8.0\HospitalManagement.DAL.deps.json
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DAL\bin\Debug\net8.0\HospitalManagement.DAL.dll
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DAL\bin\Debug\net8.0\HospitalManagement.DAL.pdb
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DAL\bin\Debug\net8.0\HospitalManagement.DTO.dll
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DAL\bin\Debug\net8.0\HospitalManagement.DTO.pdb
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DAL\obj\Debug\net8.0\Hospital.CFB353C2.Up2Date
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DAL\obj\Debug\net8.0\HospitalManagement.DAL.dll
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DAL\obj\Debug\net8.0\refint\HospitalManagement.DAL.dll
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DAL\obj\Debug\net8.0\HospitalManagement.DAL.pdb
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DAL\obj\Debug\net8.0\ref\HospitalManagement.DAL.dll

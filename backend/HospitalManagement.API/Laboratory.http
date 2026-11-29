@@ -1,0 +1,70 @@
+@baseUrl = http://localhost:5080
+@portalId = 1
+@facilityId = 1
+@labId = 1
+@patientId = 1
+@providerId = 1
+@appointmentId = 1
+@token = replace-with-login-token
+
+### List laboratory records for the selected facility
+GET {{baseUrl}}/api/Laboratory?portalId={{portalId}}&facilityId={{facilityId}}&pageNumber=1&pageSize=50
+Authorization: Bearer {{token}}
+
+### Search laboratory records
+GET {{baseUrl}}/api/Laboratory?portalId={{portalId}}&facilityId={{facilityId}}&pageNumber=1&pageSize=50&searchTerm=panel
+Authorization: Bearer {{token}}
+
+### Load patient, provider, and appointment choices for the facility
+GET {{baseUrl}}/api/Laboratory/options?portalId={{portalId}}&facilityId={{facilityId}}
+Authorization: Bearer {{token}}
+
+### Get a laboratory record
+GET {{baseUrl}}/api/Laboratory/{{labId}}?portalId={{portalId}}&facilityId={{facilityId}}
+Authorization: Bearer {{token}}
+
+### Create a laboratory order
+POST {{baseUrl}}/api/Laboratory
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "portalId": {{portalId}},
+  "facilityId": {{facilityId}},
+  "patientId": {{patientId}},
+  "providerId": {{providerId}},
+  "appointmentId": {{appointmentId}},
+  "labName": "Complete blood count",
+  "orderDate": "2026-11-29T10:00:00",
+  "resultDate": null,
+  "resultValue": null,
+  "units": null,
+  "referenceRange": null,
+  "status": "Ordered",
+  "notes": "Sample request; choose existing facility references."
+}
+
+### Update a laboratory order
+PUT {{baseUrl}}/api/Laboratory/{{labId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "portalId": {{portalId}},
+  "facilityId": {{facilityId}},
+  "patientId": {{patientId}},
+  "providerId": {{providerId}},
+  "appointmentId": {{appointmentId}},
+  "labName": "Complete blood count",
+  "orderDate": "2026-11-29T10:00:00",
+  "resultDate": "2026-11-29T12:00:00",
+  "resultValue": "Sample result",
+  "units": "x10^9/L",
+  "referenceRange": "4.0-11.0",
+  "status": "Completed",
+  "notes": "Update using an existing laboratory record."
+}
+
+### Cancel a laboratory order while retaining its clinical history
+DELETE {{baseUrl}}/api/Laboratory/{{labId}}?portalId={{portalId}}&facilityId={{facilityId}}
+Authorization: Bearer {{token}}

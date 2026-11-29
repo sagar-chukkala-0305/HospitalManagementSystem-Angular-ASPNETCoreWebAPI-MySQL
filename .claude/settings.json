@@ -1,0 +1,7 @@
+{
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128/v1",
+    "ANTHROPIC_AUTH_TOKEN": "sk-f6f1029bd0157032-11279d-2ed0bb27",
+    "ANTHROPIC_MODEL": "kc/openrouter/free"
+  }
+}

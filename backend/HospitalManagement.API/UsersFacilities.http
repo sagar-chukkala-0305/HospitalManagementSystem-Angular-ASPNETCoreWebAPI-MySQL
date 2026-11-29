@@ -1,0 +1,376 @@
+@baseUrl = http://localhost:5080
+@userId = 1
+@facilityId = 1
+@portalId = 1
+@providerId = 1
+@patientId = 1
+@medicationId = 1
+@encounterId = 1
+@token = replace-with-login-token
+
+### Log in and copy token from the response
+POST {{baseUrl}}/api/Auth/login
+Content-Type: application/json
+
+{
+  "username": "your.username",
+  "password": "your-password",
+  "rememberMe": false
+}
+
+### Get the current user's accessible portals
+GET {{baseUrl}}/api/Auth/portals
+Authorization: Bearer {{token}}
+
+### Search users
+GET {{baseUrl}}/api/Users?searchTerm=example
+Authorization: Bearer {{token}}
+
+### Get all users
+GET {{baseUrl}}/api/Users
+Authorization: Bearer {{token}}
+
+### Get one user
+GET {{baseUrl}}/api/Users/{{userId}}
+Authorization: Bearer {{token}}
+
+### Create a user
+POST {{baseUrl}}/api/Users
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "username": "api.sample.user",
+  "email": "api.sample.user@example.test",
+  "password": "ClinicDemo!2026_River",
+  "firstName": "API",
+  "lastName": "Sample",
+  "phone": "555-0100"
+}
+
+### Update a user
+PUT {{baseUrl}}/api/Users/{{userId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "username": "api.sample.user",
+  "email": "api.sample.user@example.test",
+  "firstName": "API",
+  "lastName": "Updated",
+  "phone": "555-0101",
+  "isActive": true,
+  "isLocked": false
+}
+
+### Deactivate a user
+DELETE {{baseUrl}}/api/Users/{{userId}}
+Authorization: Bearer {{token}}
+
+### Get all facilities, including inactive facilities
+GET {{baseUrl}}/api/Facilities
+Authorization: Bearer {{token}}
+
+### Search facilities
+GET {{baseUrl}}/api/Facilities?searchTerm=clinic
+Authorization: Bearer {{token}}
+
+### Get one facility
+GET {{baseUrl}}/api/Facilities/{{facilityId}}
+Authorization: Bearer {{token}}
+
+### Create a facility
+POST {{baseUrl}}/api/Facilities
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "portalId": 1,
+  "facilityName": "API Sample Clinic",
+  "facilityCode": "API-SAMPLE-01",
+  "addressLine1": "100 Example Street",
+  "city": "Example City",
+  "state": "CA",
+  "postalCode": "90000",
+  "phone": "555-0102",
+  "isActive": true
+}
+
+### Update a facility
+PUT {{baseUrl}}/api/Facilities/{{facilityId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "portalId": 1,
+  "facilityName": "API Sample Clinic Updated",
+  "facilityCode": "API-SAMPLE-01",
+  "addressLine1": "100 Example Street",
+  "city": "Example City",
+  "state": "CA",
+  "postalCode": "90000",
+  "phone": "555-0103",
+  "isActive": true
+}
+
+### Deactivate a facility
+DELETE {{baseUrl}}/api/Facilities/{{facilityId}}
+Authorization: Bearer {{token}}
+
+### Search portals
+GET {{baseUrl}}/api/Portals?searchTerm=clinic
+Authorization: Bearer {{token}}
+
+### Create a portal and provision its tenant schema
+POST {{baseUrl}}/api/Portals
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "portalName": "Example Clinic",
+  "portalAlias": "example-clinic",
+  "databaseName": "example_clinic",
+  "isActive": true
+}
+
+### List a central administration resource (example: roles)
+GET {{baseUrl}}/api/admin/resources/roles?searchTerm=admin
+Authorization: Bearer {{token}}
+
+### Create a role
+POST {{baseUrl}}/api/admin/resources/roles
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "fields": {
+    "roleName": "ClinicManager",
+    "roleDescription": "Manages a clinic portal",
+    "isActive": true
+  }
+}
+
+### List authentication audit records (read-only)
+GET {{baseUrl}}/api/admin/resources/authentication
+Authorization: Bearer {{token}}
+
+### List login tracking records (read-only)
+GET {{baseUrl}}/api/admin/resources/userlogintracking
+Authorization: Bearer {{token}}
+
+### Revoke a session
+POST {{baseUrl}}/api/admin/resources/sessions/1/revoke
+Authorization: Bearer {{token}}
+
+### List patients in a portal and facility
+POST {{baseUrl}}/api/Patients/list
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "portalId": {{portalId}},
+  "facilityId": {{facilityId}},
+  "pageNumber": 1,
+  "pageSize": 20,
+  "searchTerm": ""
+}
+
+### List appointments in a portal and facility
+GET {{baseUrl}}/api/Appointments?portalId={{portalId}}&facilityId={{facilityId}}&pageNumber=1&pageSize=20
+Authorization: Bearer {{token}}
+
+### List providers in a portal and facility
+GET {{baseUrl}}/api/Providers?portalId={{portalId}}&facilityId={{facilityId}}
+Authorization: Bearer {{token}}
+
+### List medications in this facility
+GET {{baseUrl}}/api/Medications?portalId={{portalId}}&facilityId={{facilityId}}
+Authorization: Bearer {{token}}
+
+### Search medications in this facility
+POST {{baseUrl}}/api/Medications/list
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "portalId": {{portalId}},
+  "facilityId": {{facilityId}},
+  "pageNumber": 1,
+  "pageSize": 20,
+  "searchTerm": "sample medication"
+}
+
+### Get one medication in this facility
+GET {{baseUrl}}/api/Medications/{{medicationId}}?portalId={{portalId}}&facilityId={{facilityId}}
+Authorization: Bearer {{token}}
+
+### Create a medication for a patient and optional provider in this facility
+POST {{baseUrl}}/api/Medications
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "portalId": {{portalId}},
+  "facilityId": {{facilityId}},
+  "patientId": {{patientId}},
+  "providerId": {{providerId}},
+  "medicationName": "Example medication",
+  "strength": "10 mg",
+  "dosageForm": "Tablet",
+  "dose": "1 tablet",
+  "route": "Oral",
+  "frequency": "Once daily",
+  "startDate": "2026-12-01",
+  "endDate": null,
+  "status": "Active"
+}
+
+### Update a medication in this facility
+PUT {{baseUrl}}/api/Medications/{{medicationId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "portalId": {{portalId}},
+  "facilityId": {{facilityId}},
+  "patientId": {{patientId}},
+  "providerId": {{providerId}},
+  "medicationName": "Example medication",
+  "strength": "20 mg",
+  "dosageForm": "Tablet",
+  "dose": "1 tablet",
+  "route": "Oral",
+  "frequency": "Once daily",
+  "startDate": "2026-12-01",
+  "endDate": null,
+  "status": "Active"
+}
+
+### Discontinue a medication without removing patient history
+DELETE {{baseUrl}}/api/Medications/{{medicationId}}?portalId={{portalId}}&facilityId={{facilityId}}
+Authorization: Bearer {{token}}
+
+### Search encounters in the selected facility
+GET {{baseUrl}}/api/Encounters?portalId={{portalId}}&facilityId={{facilityId}}&pageNumber=1&pageSize=50&searchTerm=
+Authorization: Bearer {{token}}
+
+### Get one encounter in the selected facility
+GET {{baseUrl}}/api/Encounters/{{encounterId}}?portalId={{portalId}}&facilityId={{facilityId}}
+Authorization: Bearer {{token}}
+
+### Create an encounter
+POST {{baseUrl}}/api/Encounters
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "portalId": {{portalId}},
+  "facilityId": {{facilityId}},
+  "patientId": {{patientId}},
+  "providerId": {{providerId}},
+  "appointmentId": null,
+  "encounterDate": "2026-12-01T10:00:00",
+  "chiefComplaint": "Routine follow-up",
+  "diagnosis": "Follow-up assessment",
+  "clinicalNotes": "Patient evaluated during a scheduled visit.",
+  "status": "Open"
+}
+
+### Update an encounter
+PUT {{baseUrl}}/api/Encounters/{{encounterId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "portalId": {{portalId}},
+  "facilityId": {{facilityId}},
+  "patientId": {{patientId}},
+  "providerId": {{providerId}},
+  "appointmentId": null,
+  "encounterDate": "2026-12-01T10:00:00",
+  "chiefComplaint": "Updated follow-up",
+  "diagnosis": "Follow-up assessment",
+  "clinicalNotes": "Clinical notes updated.",
+  "status": "Completed"
+}
+
+### Void an encounter and preserve its history
+DELETE {{baseUrl}}/api/Encounters/{{encounterId}}?portalId={{portalId}}&facilityId={{facilityId}}
+Authorization: Bearer {{token}}
+
+### Get active providers for appointment selectors
+GET {{baseUrl}}/api/Providers?portalId={{portalId}}&facilityId={{facilityId}}
+Authorization: Bearer {{token}}
+
+### Search providers assigned to this facility
+POST {{baseUrl}}/api/Providers/list
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "portalId": {{portalId}},
+  "facilityId": {{facilityId}},
+  "pageNumber": 1,
+  "pageSize": 20,
+  "searchTerm": "cardiology"
+}
+
+### Get one provider in this facility
+GET {{baseUrl}}/api/Providers/{{providerId}}?portalId={{portalId}}&facilityId={{facilityId}}
+Authorization: Bearer {{token}}
+
+### Create a provider in this facility
+POST {{baseUrl}}/api/Providers
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "portalId": {{portalId}},
+  "facilityId": {{facilityId}},
+  "firstName": "Taylor",
+  "lastName": "Example",
+  "specialty": "Cardiology",
+  "npi": "1234567890",
+  "phone": "555-0104",
+  "email": "taylor@example.test",
+  "isActive": true
+}
+
+### Update a provider in this facility
+PUT {{baseUrl}}/api/Providers/{{providerId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "portalId": {{portalId}},
+  "facilityId": {{facilityId}},
+  "firstName": "Taylor",
+  "lastName": "Example",
+  "specialty": "Cardiology",
+  "npi": "1234567890",
+  "phone": "555-0105",
+  "email": "taylor@example.test",
+  "isActive": true
+}
+
+### Deactivate a provider while retaining clinical history
+DELETE {{baseUrl}}/api/Providers/{{providerId}}?portalId={{portalId}}&facilityId={{facilityId}}
+Authorization: Bearer {{token}}
+
+### Create a portal appointment
+POST {{baseUrl}}/api/portal-data/appointments?portalId={{portalId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "fields": {
+    "facilityId": {{facilityId}},
+    "patientId": 1,
+    "providerId": 1,
+    "appointmentDate": "2026-12-01T10:00:00",
+    "appointmentType": "Follow-up",
+    "reason": "Routine follow-up",
+    "status": "Scheduled"
+  }
+}
+

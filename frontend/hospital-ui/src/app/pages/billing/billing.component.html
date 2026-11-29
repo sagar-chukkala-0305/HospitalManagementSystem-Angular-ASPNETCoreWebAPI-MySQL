@@ -1,0 +1,283 @@
+<section class="appointments-page">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">FINANCIAL OPERATIONS</p>
+      <h1>Billing</h1>
+      <p class="page-description">Patient bills and balances for the selected facility.</p>
+    </div>
+    <div class="appointment-actions">
+      <label class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.8"></circle>
+          <path d="m16 16 4.5 4.5"></path>
+        </svg>
+        <input
+          type="search"
+          aria-label="Search billing records"
+          placeholder="Search bills"
+          [value]="searchTerm"
+          (input)="onSearchInput($event)"
+          (keyup.enter)="loadBills()">
+      </label>
+      <button class="search-button" type="button" [disabled]="loading" (click)="loadBills()">Search</button>
+      <button
+        class="refresh-button"
+        type="button"
+        aria-label="Refresh billing records"
+        [disabled]="loading"
+        (click)="loadBills()">
+        <span aria-hidden="true">↻</span> Refresh
+      </button>
+      <button class="add-button" type="button" (click)="openCreate()">
+        <span aria-hidden="true">+</span> Add bill
+      </button>
+    </div>
+  </div>
+
+  <div class="success-toast" *ngIf="message" role="status" aria-live="polite">
+    <span class="toast-mark" aria-hidden="true">✓</span>
+    <span>{{ message }}</span>
+    <button type="button" aria-label="Dismiss message" (click)="dismissMessage()">×</button>
+  </div>
+
+  <div class="loading-panel" *ngIf="loading" role="status" aria-live="polite">
+    <span class="loading-indicator"></span>
+    <span>Loading billing records...</span>
+  </div>
+
+  <div class="error-panel" *ngIf="error" role="alert">
+    <div>
+      <strong>Could not load billing records</strong>
+      <p>{{ error }}</p>
+    </div>
+    <button type="button" (click)="loadBills()">Try again</button>
+  </div>
+
+  <div class="records-panel" *ngIf="!loading && !error">
+    <div class="records-toolbar">
+      <div>
+        <strong>Billing records</strong>
+        <span>{{ totalCount }} {{ totalCount === 1 ? 'record' : 'records' }}</span>
+      </div>
+      <span class="facility-scope"><span></span> Selected facility</span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Bill number</th>
+            <th>Patient</th>
+            <th>Provider</th>
+            <th>Appointment</th>
+            <th>Encounter</th>
+            <th>Facility</th>
+            <th>Bill date</th>
+            <th>Total</th>
+            <th>Paid</th>
+            <th>Balance</th>
+            <th>Status</th>
+            <th class="actions-heading">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let bill of bills">
+            <td class="record-number">{{ bill.billNumber }}</td>
+            <td class="person-name">{{ bill.patientName || ('Patient #' + bill.patientId) }}</td>
+            <td>{{ bill.providerName || 'Not linked' }}</td>
+            <td>{{ bill.appointmentId ? ('APT-' + bill.appointmentId) : '—' }}</td>
+            <td>{{ bill.encounterId ? ('ENC-' + bill.encounterId) : '—' }}</td>
+            <td>{{ bill.facilityName || 'Facility unavailable' }}</td>
+            <td>{{ displayDate(bill.billDate) }}</td>
+            <td>{{ currency(bill.totalAmount) }}</td>
+            <td>{{ currency(bill.amountPaid) }}</td>
+            <td>{{ currency(bill.balanceAmount) }}</td>
+            <td>
+              <span class="status-badge" [ngClass]="statusClass(bill.status)">{{ bill.status }}</span>
+            </td>
+            <td class="row-actions">
+              <button
+                type="button"
+                class="view-action"
+                [attr.aria-label]="'View bill ' + bill.billNumber"
+                (click)="openView(bill)">View</button>
+              <button
+                type="button"
+                class="edit-action"
+                [disabled]="!canModify(bill)"
+                [attr.aria-label]="'Edit bill ' + bill.billNumber"
+                (click)="openEdit(bill)">Edit</button>
+              <button
+                type="button"
+                class="delete-action"
+                [disabled]="!canModify(bill)"
+                [attr.aria-label]="'Cancel bill ' + bill.billNumber"
+                (click)="openCancel(bill)">Cancel</button>
+            </td>
+          </tr>
+          <tr *ngIf="bills.length === 0">
+            <td colspan="12">
+              <div class="empty-state">
+                <span class="empty-icon" aria-hidden="true">BL</span>
+                <strong>No billing records found</strong>
+                <p>{{ searchTerm ? 'Try another search term.' : 'No bills are recorded for this facility yet.' }}</p>
+                <button type="button" (click)="openCreate()">Add the first bill</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination-bar" *ngIf="totalPages > 1">
+      <span>Page {{ pageNumber }} of {{ totalPages }}</span>
+      <div>
+        <button type="button" [disabled]="loading || pageNumber <= 1" (click)="changePage(pageNumber - 1)">Previous</button>
+        <button type="button" [disabled]="loading || pageNumber >= totalPages" (click)="changePage(pageNumber + 1)">Next</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="modal-backdrop" *ngIf="modalMode" (click)="onBackdropClick($event)">
+  <section class="appointment-modal appointment-modal-wide" role="dialog" aria-modal="true" aria-labelledby="billing-modal-title">
+    <header class="modal-header">
+      <div>
+        <p class="modal-eyebrow">
+          {{ modalMode === 'cancel' ? 'PRESERVE FINANCIAL HISTORY' : modalMode === 'view' ? 'BILL RECORD' : 'BILLING MANAGEMENT' }}
+        </p>
+        <h2 id="billing-modal-title">
+          {{ modalMode === 'create' ? 'Add bill' : modalMode === 'edit' ? 'Edit bill' : modalMode === 'view' ? 'Bill details' : 'Cancel this bill?' }}
+        </h2>
+      </div>
+      <button class="modal-close" type="button" aria-label="Close dialog" [disabled]="saving" (click)="closeModal()">×</button>
+    </header>
+
+    <div class="modal-error" *ngIf="modalError" role="alert">{{ modalError }}</div>
+    <div class="modal-loading" *ngIf="modalLoading" role="status">
+      <span class="loading-indicator"></span> Loading bill details and facility options...
+    </div>
+
+    <ng-container *ngIf="!modalLoading">
+      <ng-container *ngIf="modalMode === 'create' || modalMode === 'edit'">
+        <form class="appointment-form" [formGroup]="billingForm" (ngSubmit)="saveBill()">
+          <div class="form-section">
+            <h3>Bill information</h3>
+            <div class="form-grid">
+              <label class="form-field">
+                <span>Patient <b>*</b></span>
+                <select formControlName="patientId" (change)="onPatientChanged()">
+                  <option [ngValue]="null">Select a patient</option>
+                  <option *ngFor="let patient of patients" [ngValue]="patient.id">{{ patient.label }}</option>
+                </select>
+                <small class="field-error" *ngIf="billingForm.get('patientId')?.touched && billingForm.get('patientId')?.invalid">Select a patient from this facility.</small>
+              </label>
+              <label class="form-field">
+                <span>Encounter</span>
+                <select formControlName="encounterId">
+                  <option [ngValue]="null">No linked encounter</option>
+                  <option
+                    *ngFor="let encounter of encounters"
+                    [ngValue]="encounter.id"
+                    [disabled]="billingForm.get('patientId')?.value && encounter.patientId !== billingForm.get('patientId')?.value">
+                    {{ encounter.label }}
+                  </option>
+                </select>
+              </label>
+              <label class="form-field">
+                <span>Bill number <b>*</b></span>
+                <input formControlName="billNumber" maxlength="50" autocomplete="off">
+                <small class="field-error" *ngIf="billingForm.get('billNumber')?.touched && billingForm.get('billNumber')?.invalid">Enter a bill number up to 50 characters.</small>
+              </label>
+              <label class="form-field">
+                <span>Bill date <b>*</b></span>
+                <input type="datetime-local" formControlName="billDate">
+                <small class="field-error" *ngIf="billingForm.get('billDate')?.touched && billingForm.get('billDate')?.invalid">Choose a bill date and time.</small>
+              </label>
+              <label class="form-field">
+                <span>Subtotal <b>*</b></span>
+                <input type="number" formControlName="subtotal" min="0" step="0.01">
+              </label>
+              <label class="form-field">
+                <span>Tax amount <b>*</b></span>
+                <input type="number" formControlName="taxAmount" min="0" step="0.01">
+              </label>
+              <label class="form-field">
+                <span>Discount amount <b>*</b></span>
+                <input type="number" formControlName="discountAmount" min="0" step="0.01">
+              </label>
+              <label class="form-field">
+                <span>Amount paid <b>*</b></span>
+                <input type="number" formControlName="amountPaid" min="0" step="0.01">
+              </label>
+              <label class="form-field">
+                <span>Status</span>
+                <select formControlName="status">
+                  <option value="Draft">Draft</option>
+                  <option value="Pending">Pending</option>
+                  <option value="PartiallyPaid">Partially paid</option>
+                  <option value="Paid">Paid</option>
+                </select>
+              </label>
+              <div class="form-field">
+                <span>Calculated total</span>
+                <strong>{{ currency(totalAmount) }}</strong>
+              </div>
+              <div class="form-field">
+                <span>Calculated balance</span>
+                <strong>{{ currency(balanceAmount) }}</strong>
+              </div>
+            </div>
+          </div>
+          <footer class="modal-footer">
+            <button class="secondary-button" type="button" [disabled]="saving" (click)="closeModal()">Cancel</button>
+            <button class="primary-button" type="submit" [disabled]="saving || billingForm.invalid">
+              <span class="button-spinner" *ngIf="saving"></span>
+              {{ saving ? 'Saving...' : modalMode === 'edit' ? 'Save changes' : 'Create bill' }}
+            </button>
+          </footer>
+        </form>
+      </ng-container>
+
+      <ng-container *ngIf="modalMode === 'view' && selectedBill as bill">
+        <div class="appointment-details">
+          <div class="detail-section">
+            <h3>Bill details</h3>
+            <div class="detail-grid">
+              <div class="detail-item"><span>Bill number</span><strong>{{ bill.billNumber }}</strong></div>
+              <div class="detail-item"><span>Status</span><strong>{{ bill.status }}</strong></div>
+              <div class="detail-item"><span>Patient</span><strong>{{ bill.patientName }}</strong></div>
+              <div class="detail-item"><span>Provider</span><strong>{{ bill.providerName || 'Not linked' }}</strong></div>
+              <div class="detail-item"><span>Appointment</span><strong>{{ bill.appointmentId ? ('APT-' + bill.appointmentId) : 'Not linked' }}</strong></div>
+              <div class="detail-item"><span>Encounter</span><strong>{{ bill.encounterId ? ('ENC-' + bill.encounterId) : 'Not linked' }}</strong></div>
+              <div class="detail-item"><span>Facility</span><strong>{{ bill.facilityName }}</strong></div>
+              <div class="detail-item"><span>Bill date</span><strong>{{ displayDate(bill.billDate) }}</strong></div>
+              <div class="detail-item"><span>Subtotal</span><strong>{{ currency(bill.subtotal) }}</strong></div>
+              <div class="detail-item"><span>Tax</span><strong>{{ currency(bill.taxAmount) }}</strong></div>
+              <div class="detail-item"><span>Discount</span><strong>{{ currency(bill.discountAmount) }}</strong></div>
+              <div class="detail-item"><span>Total</span><strong>{{ currency(bill.totalAmount) }}</strong></div>
+              <div class="detail-item"><span>Amount paid</span><strong>{{ currency(bill.amountPaid) }}</strong></div>
+              <div class="detail-item"><span>Balance</span><strong>{{ currency(bill.balanceAmount) }}</strong></div>
+            </div>
+          </div>
+        </div>
+        <footer class="modal-footer">
+          <button class="secondary-button" type="button" (click)="closeModal()">Close</button>
+        </footer>
+      </ng-container>
+
+      <ng-container *ngIf="modalMode === 'cancel' && selectedBill as bill">
+        <div class="cancel-confirmation">
+          <div class="cancel-icon" aria-hidden="true">!</div>
+          <p>Cancel bill <strong>{{ bill.billNumber }}</strong> for <strong>{{ bill.patientName }}</strong>?</p>
+          <p class="cancel-note">The bill will be marked Cancelled and retained in financial history. Paid bills cannot be cancelled.</p>
+        </div>
+        <footer class="modal-footer">
+          <button class="secondary-button" type="button" [disabled]="saving" (click)="closeModal()">Keep bill</button>
+          <button class="danger-button" type="button" [disabled]="saving" (click)="confirmCancel()">
+            <span class="button-spinner" *ngIf="saving"></span>
+            {{ saving ? 'Cancelling...' : 'Cancel bill' }}
+          </button>
+        </footer>
+      </ng-container>
+    </ng-container>
+  </section>
+</div>

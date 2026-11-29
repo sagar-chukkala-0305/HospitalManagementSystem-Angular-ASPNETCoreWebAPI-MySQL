@@ -1,0 +1,282 @@
+<section class="appointments-page">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">CLINICAL OPERATIONS</p>
+      <h1>Encounters</h1>
+      <p class="page-description">Clinical visits recorded for the selected facility.</p>
+    </div>
+    <div class="appointment-actions">
+      <label class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.8"></circle>
+          <path d="m16 16 4.5 4.5"></path>
+        </svg>
+        <input
+          type="search"
+          aria-label="Search encounters"
+          placeholder="Search encounters"
+          [value]="searchTerm"
+          (input)="onSearchInput($event)"
+          (keyup.enter)="loadEncounters()">
+      </label>
+      <button class="search-button" type="button" [disabled]="loading" (click)="loadEncounters()">Search</button>
+      <button
+        class="refresh-button"
+        type="button"
+        aria-label="Refresh encounter list"
+        title="Refresh encounter list"
+        [disabled]="loading"
+        (click)="loadEncounters()">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M20 7v5h-5"></path>
+          <path d="M4.8 9a7.5 7.5 0 0 1 12.8-2L20 12M4 17v-5h5"></path>
+          <path d="M19.2 15a7.5 7.5 0 0 1-12.8 2L4 12"></path>
+        </svg>
+        <span>Refresh</span>
+      </button>
+      <button class="add-button" type="button" (click)="openCreate()">
+        <span aria-hidden="true">+</span> Add encounter
+      </button>
+    </div>
+  </div>
+
+  <div class="success-toast" *ngIf="message" role="status" aria-live="polite">
+    <span class="toast-mark" aria-hidden="true">✓</span>
+    <span>{{ message }}</span>
+    <button type="button" aria-label="Dismiss message" (click)="dismissMessage()">×</button>
+  </div>
+
+  <div class="loading-panel" *ngIf="loading" role="status" aria-live="polite">
+    <span class="loading-indicator"></span>
+    <span>Loading encounters...</span>
+  </div>
+
+  <div class="error-panel" *ngIf="error" role="alert">
+    <div>
+      <strong>Could not load encounters</strong>
+      <p>{{ error }}</p>
+    </div>
+    <button type="button" (click)="loadEncounters()">Try again</button>
+  </div>
+
+  <div class="records-panel" *ngIf="!loading && !error">
+    <div class="records-toolbar">
+      <div>
+        <strong>Encounter directory</strong>
+        <span>{{ totalCount }} {{ totalCount === 1 ? 'record' : 'records' }}</span>
+      </div>
+      <span class="facility-scope"><span></span> Selected facility</span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Encounter</th>
+            <th>Patient</th>
+            <th>Provider</th>
+            <th>Appointment</th>
+            <th>Facility</th>
+            <th>Encounter date</th>
+            <th>Chief complaint</th>
+            <th>Diagnosis</th>
+            <th>Status</th>
+            <th class="actions-heading">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let encounter of encounters">
+            <td class="record-number">ENC-{{ encounter.encounterId }}</td>
+            <td class="person-name">{{ encounter.patientName || ('Patient #' + encounter.patientId) }}</td>
+            <td>{{ encounter.providerName || ('Provider #' + encounter.providerId) }}</td>
+            <td>{{ encounter.appointmentId ? ('APT-' + encounter.appointmentId) : '—' }}</td>
+            <td>{{ encounter.facilityName || 'Facility unavailable' }}</td>
+            <td>{{ displayDate(encounter.encounterDate) }}</td>
+            <td class="reason-cell" [title]="encounter.chiefComplaint">{{ encounter.chiefComplaint || '—' }}</td>
+            <td class="reason-cell" [title]="encounter.diagnosis">{{ encounter.diagnosis || '—' }}</td>
+            <td>
+              <span class="status-badge" [ngClass]="statusClass(encounter.status)">
+                {{ encounter.status }}
+              </span>
+            </td>
+            <td class="row-actions">
+              <button
+                type="button"
+                class="view-action"
+                [attr.aria-label]="'View encounter ' + encounter.encounterId"
+                (click)="openView(encounter)">View</button>
+              <button
+                type="button"
+                class="edit-action"
+                [disabled]="!canModify(encounter)"
+                [attr.aria-label]="'Edit encounter ' + encounter.encounterId"
+                (click)="openEdit(encounter)">Edit</button>
+              <button
+                type="button"
+                class="delete-action"
+                [disabled]="!canModify(encounter)"
+                [attr.aria-label]="'Void encounter ' + encounter.encounterId"
+                (click)="openVoid(encounter)">Void</button>
+            </td>
+          </tr>
+          <tr *ngIf="encounters.length === 0">
+            <td colspan="10">
+              <div class="empty-state">
+                <span class="empty-icon" aria-hidden="true">EN</span>
+                <strong>No encounters found</strong>
+                <p>{{ searchTerm ? 'Try another search term.' : 'No encounters are recorded for this facility yet.' }}</p>
+                <button type="button" (click)="openCreate()">Add the first encounter</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination-bar" *ngIf="totalPages > 1">
+      <span>Page {{ pageNumber }} of {{ totalPages }}</span>
+      <div>
+        <button type="button" [disabled]="loading || pageNumber <= 1" (click)="changePage(pageNumber - 1)">Previous</button>
+        <button type="button" [disabled]="loading || pageNumber >= totalPages" (click)="changePage(pageNumber + 1)">Next</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="modal-backdrop" *ngIf="modalMode" (click)="onBackdropClick($event)">
+  <section class="appointment-modal" [class.appointment-modal-wide]="modalMode !== 'void'" role="dialog" aria-modal="true" aria-labelledby="encounter-modal-title">
+    <header class="modal-header">
+      <div>
+        <p class="modal-eyebrow">
+          {{ modalMode === 'void' ? 'PRESERVE CLINICAL HISTORY' : modalMode === 'view' ? 'ENCOUNTER RECORD' : 'ENCOUNTER MANAGEMENT' }}
+        </p>
+        <h2 id="encounter-modal-title">
+          {{ modalMode === 'create' ? 'Add encounter' : modalMode === 'edit' ? 'Edit encounter' : modalMode === 'view' ? 'Encounter details' : 'Void encounter?' }}
+        </h2>
+      </div>
+      <button class="modal-close" type="button" aria-label="Close dialog" [disabled]="saving" (click)="closeModal()">×</button>
+    </header>
+
+    <div class="modal-error" *ngIf="modalError" role="alert">{{ modalError }}</div>
+
+    <div class="modal-loading" *ngIf="modalLoading" role="status">
+      <span class="loading-indicator"></span> Loading encounter and facility records...
+    </div>
+
+    <ng-container *ngIf="!modalLoading">
+      <ng-container *ngIf="modalMode === 'create' || modalMode === 'edit'">
+        <form class="appointment-form" [formGroup]="encounterForm" (ngSubmit)="saveEncounter()">
+          <div class="form-section">
+            <h3>Encounter information</h3>
+            <div class="form-grid">
+              <label class="form-field">
+                <span>Patient <b>*</b></span>
+                <select formControlName="patientId" (change)="onPatientChanged()">
+                  <option [ngValue]="null">Select a patient</option>
+                  <option *ngFor="let patient of availablePatients" [ngValue]="patient.patientId">
+                    {{ patient.medicalRecordNumber }} — {{ patient.firstName }} {{ patient.lastName }}
+                  </option>
+                </select>
+                <small class="field-error" *ngIf="encounterForm.get('patientId')?.touched && encounterForm.get('patientId')?.invalid">Select an active patient in this facility.</small>
+              </label>
+              <label class="form-field">
+                <span>Provider <b>*</b></span>
+                <select formControlName="providerId" (change)="onProviderChanged()">
+                  <option [ngValue]="null">Select a provider</option>
+                  <option *ngFor="let provider of availableProviders" [ngValue]="provider.providerId">
+                    {{ provider.firstName }} {{ provider.lastName }}{{ provider.specialty ? ' — ' + provider.specialty : '' }}
+                  </option>
+                </select>
+                <small class="field-error" *ngIf="encounterForm.get('providerId')?.touched && encounterForm.get('providerId')?.invalid">Select an active provider in this facility.</small>
+              </label>
+              <label class="form-field">
+                <span>Appointment</span>
+                <select formControlName="appointmentId" (change)="onAppointmentChanged()">
+                  <option [ngValue]="null">No linked appointment</option>
+                  <option *ngFor="let appointment of availableAppointments" [ngValue]="appointment.appointmentId">
+                    {{ appointmentLabel(appointment) }}
+                  </option>
+                </select>
+                <small class="field-error" *ngIf="availableAppointments.length === 0">No appointments are available in this facility.</small>
+              </label>
+              <label class="form-field">
+                <span>Encounter date and time <b>*</b></span>
+                <input type="datetime-local" formControlName="encounterDate">
+                <small class="field-error" *ngIf="encounterForm.get('encounterDate')?.touched && encounterForm.get('encounterDate')?.invalid">Choose an encounter date and time.</small>
+              </label>
+              <label class="form-field">
+                <span>Status</span>
+                <select formControlName="status">
+                  <option value="Open">Open</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Closed">Closed</option>
+                </select>
+              </label>
+              <label class="form-field form-field-full">
+                <span>Chief complaint <b>*</b></span>
+                <input formControlName="chiefComplaint" maxlength="500" autocomplete="off">
+                <small class="field-error" *ngIf="encounterForm.get('chiefComplaint')?.touched && encounterForm.get('chiefComplaint')?.invalid">Enter the patient's chief complaint (up to 500 characters).</small>
+              </label>
+              <label class="form-field form-field-full">
+                <span>Diagnosis</span>
+                <textarea formControlName="diagnosis" rows="3" maxlength="10000"></textarea>
+              </label>
+              <label class="form-field form-field-full">
+                <span>Clinical notes</span>
+                <textarea formControlName="clinicalNotes" rows="4" maxlength="20000"></textarea>
+              </label>
+            </div>
+          </div>
+          <footer class="modal-footer">
+            <button class="secondary-button" type="button" [disabled]="saving" (click)="closeModal()">Cancel</button>
+            <button class="primary-button" type="submit" [disabled]="saving || encounterForm.invalid">
+              <span class="button-spinner" *ngIf="saving"></span>
+              {{ saving ? 'Saving...' : modalMode === 'edit' ? 'Save changes' : 'Create encounter' }}
+            </button>
+          </footer>
+        </form>
+      </ng-container>
+
+      <ng-container *ngIf="modalMode === 'view' && selectedEncounter as encounter">
+        <div class="appointment-details">
+          <div class="detail-section">
+            <h3>Encounter information</h3>
+            <div class="detail-grid">
+              <div class="detail-item"><span>Encounter</span><strong>ENC-{{ encounter.encounterId }}</strong></div>
+              <div class="detail-item"><span>Status</span><strong>{{ encounter.status }}</strong></div>
+              <div class="detail-item"><span>Patient</span><strong>{{ encounter.patientName }}</strong></div>
+              <div class="detail-item"><span>Provider</span><strong>{{ encounter.providerName }}</strong></div>
+              <div class="detail-item"><span>Facility</span><strong>{{ encounter.facilityName }}</strong></div>
+              <div class="detail-item"><span>Appointment</span><strong>{{ encounter.appointmentId ? ('APT-' + encounter.appointmentId) : 'Not linked' }}</strong></div>
+              <div class="detail-item"><span>Encounter date</span><strong>{{ displayDate(encounter.encounterDate) }}</strong></div>
+              <div class="detail-item"><span>Linked appointment date</span><strong>{{ displayDate(encounter.appointmentDate) }}</strong></div>
+              <div class="detail-item detail-item-full"><span>Chief complaint</span><strong>{{ encounter.chiefComplaint || 'Not provided' }}</strong></div>
+              <div class="detail-item detail-item-full"><span>Diagnosis</span><strong>{{ encounter.diagnosis || 'Not provided' }}</strong></div>
+              <div class="detail-item detail-item-full"><span>Clinical notes</span><strong>{{ encounter.clinicalNotes || 'Not provided' }}</strong></div>
+              <div class="detail-item"><span>Created</span><strong>{{ displayDate(encounter.createdOn) }}</strong></div>
+              <div class="detail-item"><span>Last updated</span><strong>{{ displayDate(encounter.updatedOn) }}</strong></div>
+            </div>
+          </div>
+        </div>
+        <footer class="modal-footer">
+          <button class="secondary-button" type="button" (click)="closeModal()">Close</button>
+          <button class="primary-button" type="button" [disabled]="!canModify(encounter)" (click)="openEdit(encounter)">Edit encounter</button>
+        </footer>
+      </ng-container>
+
+      <ng-container *ngIf="modalMode === 'void' && selectedEncounter as encounter">
+        <div class="cancel-confirmation">
+          <span class="cancel-icon" aria-hidden="true">!</span>
+          <p>Void encounter <strong>ENC-{{ encounter.encounterId }}</strong> for <strong>{{ encounter.patientName }}</strong>?</p>
+          <p class="cancel-note">The encounter will be marked void and retained in the clinical record; it will not be permanently deleted.</p>
+        </div>
+        <footer class="modal-footer">
+          <button class="secondary-button" type="button" [disabled]="saving" (click)="closeModal()">Keep encounter</button>
+          <button class="danger-button" type="button" [disabled]="saving" (click)="confirmVoid()">
+            <span class="button-spinner" *ngIf="saving"></span>
+            {{ saving ? 'Voiding...' : 'Void encounter' }}
+          </button>
+        </footer>
+      </ng-container>
+    </ng-container>
+  </section>
+</div>

@@ -1,0 +1,97 @@
+<main class="facility-page">
+  <header class="facility-topbar">
+    <a class="facility-brand" routerLink="/facility-selection" aria-label="Hospital Management System">
+      <span class="facility-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M13 5h6v8h8v6h-8v8h-6v-8H5v-6h8V5Z" fill="currentColor" />
+        </svg>
+      </span>
+      <span>Hospital Management</span>
+    </a>
+    <button class="facility-signout" type="button" (click)="signOut()">Sign out</button>
+  </header>
+
+  <section class="facility-content" aria-labelledby="facility-title">
+    <div class="facility-step">
+      <span class="step-number">01</span>
+      <span>WORKSPACE SETUP</span>
+    </div>
+
+    <div class="facility-heading">
+      <h1 id="facility-title">Choose your facility</h1>
+      <p>Select the hospital or clinic you want to work in. Your workspace will be set up for that location.</p>
+    </div>
+
+    <div class="facility-alert" *ngIf="error" role="alert">
+      <span class="facility-alert-icon" aria-hidden="true">!</span>
+      <span>{{ error }}</span>
+      <button class="retry-button" type="button" (click)="loadFacilities()">Try again</button>
+    </div>
+
+    <div class="facility-loading" *ngIf="loading" role="status" aria-live="polite">
+      <span class="facility-spinner" aria-hidden="true"></span>
+      <span>Loading your facilities...</span>
+    </div>
+
+    <div class="facility-empty" *ngIf="!loading && !error && facilities.length === 0">
+      <span class="empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path d="M10 40V15l14-7 14 7v25M5 40h38M19 19h10M19 25h10M19 31h10M24 8V4" />
+        </svg>
+      </span>
+      <h2>No facilities assigned</h2>
+      <p>Your account does not currently have access to a facility. Contact your administrator for help.</p>
+      <button class="retry-button" type="button" (click)="loadFacilities()">Refresh facilities</button>
+    </div>
+
+    <div class="facility-grid" *ngIf="!loading && !error && facilities.length > 0">
+      <button
+        class="facility-card"
+        type="button"
+        *ngFor="let facility of facilities"
+        [disabled]="selectingFacilityId !== null"
+        [attr.aria-label]="'Open ' + facility.facilityName"
+        (click)="selectFacility(facility)">
+        <span class="facility-card-top">
+          <span class="facility-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M13 40V14l11-6 11 6v26M8 40h32M20 19h8M20 25h8M20 31h8M24 8V4" />
+            </svg>
+          </span>
+          <span class="facility-code">{{ facility.facilityCode || 'FACILITY' }}</span>
+        </span>
+
+        <span class="facility-card-info">
+          <span class="facility-name">{{ facility.facilityName }}</span>
+          <span class="facility-location" *ngIf="facility.city || facility.state">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M16 8.3c0 4.1-6 9.2-6 9.2S4 12.4 4 8.3a6 6 0 1 1 12 0Z" />
+              <circle cx="10" cy="8" r="2"></circle>
+            </svg>
+            {{ facility.city }}<span *ngIf="facility.city && facility.state">, </span>{{ facility.state }}
+          </span>
+          <span class="facility-address" *ngIf="facility.addressLine1">
+            {{ facility.addressLine1 }}
+            <span *ngIf="facility.addressLine2">, {{ facility.addressLine2 }}</span>
+          </span>
+        </span>
+
+        <span class="facility-card-action">
+          <span *ngIf="selectingFacilityId === facility.facilityId" class="facility-spinner" aria-hidden="true"></span>
+          <span>{{ selectingFacilityId === facility.facilityId ? 'Opening workspace...' : 'Open workspace' }}</span>
+          <svg *ngIf="selectingFacilityId !== facility.facilityId" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4 10h11m-4-4 4 4-4 4"></path>
+          </svg>
+        </span>
+      </button>
+    </div>
+
+    <p class="facility-help">
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <circle cx="10" cy="10" r="7.5"></circle>
+        <path d="M10 9v4M10 6.5v.1"></path>
+      </svg>
+      You can only see facilities assigned to your account.
+    </p>
+  </section>
+</main>
