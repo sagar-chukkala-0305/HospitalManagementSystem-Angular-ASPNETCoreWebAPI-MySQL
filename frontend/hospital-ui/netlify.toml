@@ -1,0 +1,12 @@
+[build]
+  # Install dependencies from the lockfile if they aren't present yet, then build.
+  # (node_modules is no longer committed, so it must come from a fresh install.)
+  command = "(test -x node_modules/.bin/ng || npm ci --no-audit --no-fund) && npm run build"
+  # Angular's application builder writes the browser bundle to a `browser` subfolder
+  publish = "dist/hospital-ui/browser"
+
+# Single-page app fallback so deep links like /patients load the Angular router
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

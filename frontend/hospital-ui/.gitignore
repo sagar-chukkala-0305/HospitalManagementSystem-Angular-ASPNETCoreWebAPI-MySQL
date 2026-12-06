@@ -1,0 +1,12 @@
+# Dependencies (installed by npm during the build — never commit)
+/node_modules
+
+# Angular build output and local cache
+/dist
+/out-tsc
+/.angular
+
+# Misc
+npm-debug.log*
+.DS_Store
+Thumbs.db
