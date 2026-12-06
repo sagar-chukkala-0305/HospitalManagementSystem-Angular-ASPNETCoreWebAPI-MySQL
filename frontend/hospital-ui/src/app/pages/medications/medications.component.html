@@ -34,7 +34,7 @@
         </svg>
         <span>Refresh</span>
       </button>
-      <button class="add-button" type="button" (click)="openCreate()">
+      <button *ngIf="canCreate" class="add-button" type="button" (click)="openCreate()">
         <span aria-hidden="true">+</span> Add medication
       </button>
     </div>
@@ -116,11 +116,13 @@
                 [attr.aria-label]="'View medication ' + medication.medicationId"
                 (click)="openView(medication)">View</button>
               <button
+                *ngIf="canUpdate"
                 type="button"
                 class="edit-action"
                 [attr.aria-label]="'Edit medication ' + medication.medicationId"
                 (click)="openEdit(medication)">Edit</button>
               <button
+                *ngIf="canDelete"
                 type="button"
                 class="delete-action"
                 [disabled]="!canDiscontinue(medication)"
@@ -134,7 +136,7 @@
                 <span class="empty-icon" aria-hidden="true">RX</span>
                 <strong>No medications found</strong>
                 <p>{{ searchTerm ? 'Try another search term.' : 'No medications are recorded for this facility yet.' }}</p>
-                <button type="button" (click)="openCreate()">Add the first medication</button>
+                <button *ngIf="canCreate" type="button" (click)="openCreate()">Add the first medication</button>
               </div>
             </td>
           </tr>
@@ -274,7 +276,7 @@
         </div>
         <footer class="modal-footer">
           <button class="secondary-button" type="button" (click)="closeModal()">Close</button>
-          <button class="primary-button" type="button" (click)="openEdit(medication)">Edit medication</button>
+          <button *ngIf="canUpdate" class="primary-button" type="button" (click)="openEdit(medication)">Edit medication</button>
         </footer>
       </ng-container>
 
@@ -286,7 +288,7 @@
         </div>
         <footer class="modal-footer">
           <button class="secondary-button" type="button" [disabled]="saving" (click)="closeModal()">Keep medication</button>
-          <button class="danger-button" type="button" [disabled]="saving" (click)="confirmDiscontinue()">
+          <button *ngIf="canDelete" class="danger-button" type="button" [disabled]="saving" (click)="confirmDiscontinue()">
             <span class="button-spinner" *ngIf="saving"></span>
             {{ saving ? 'Discontinuing...' : 'Discontinue medication' }}
           </button>

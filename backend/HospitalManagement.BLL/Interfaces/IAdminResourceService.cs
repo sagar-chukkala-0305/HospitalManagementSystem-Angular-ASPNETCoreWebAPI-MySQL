@@ -7,6 +7,7 @@ public interface IAdminResourceService
     Task<IReadOnlyList<AdminRecordDTO>> GetAllAsync(
         string resource,
         string? searchTerm,
+        long? portalId,
         CancellationToken cancellationToken);
     Task<AdminRecordDTO?> GetByIdAsync(string resource, long id, CancellationToken cancellationToken);
     Task<AdminRecordDTO> CreateAsync(

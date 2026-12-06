@@ -57,14 +57,28 @@ public class AuthController : ControllerBase
             new(ClaimTypes.Name, result.Username),
             new(JwtRegisteredClaimNames.Jti, tokenId)
         };
+        claims.AddRange((await _userService.GetUserRoleNamesAsync(
+                result.UserId,
+                cancellationToken))
+            .Select(role => new Claim(ClaimTypes.Role, role)));
         claims.AddRange(result.Portals.Select(portal =>
             new Claim("portal_id", portal.PortalId.ToString())));
-        var facilities = await _facilityService.GetFacilitiesAsync(
-            result.UserId,
-            portalId: null,
-            includeInactive: false,
-            searchTerm: null,
-            cancellationToken);
+        claims.AddRange((await _userService.GetPatientAccountMappingsAsync(
+                result.UserId,
+                cancellationToken))
+            .Select(mapping => new Claim(
+                "patient_account",
+                $"{mapping.PortalId}:{mapping.FacilityId}:{mapping.PatientId}")));
+        var facilities = new List<FacilityDTO>();
+        foreach (var portal in result.Portals)
+        {
+            facilities.AddRange(await _facilityService.GetFacilitiesAsync(
+                userId: null,
+                portalId: portal.PortalId,
+                includeInactive: false,
+                searchTerm: null,
+                cancellationToken));
+        }
         claims.AddRange(facilities.Select(facility =>
             new Claim("facility_id", facility.FacilityId.ToString())));
         claims.AddRange((await _userService.GetAuthorizationPermissionsAsync(
@@ -124,7 +138,21 @@ public class AuthController : ControllerBase
             return Forbid();
         }
 
-        if (!await _userService.SelectFacilityAsync(userId, request, cancellationToken))
+        var isPatient = User.IsInRole("Patient");
+        var patientMapping = isPatient
+            ? (await _userService.GetPatientAccountMappingsAsync(userId, cancellationToken))
+                .FirstOrDefault(mapping =>
+                    mapping.PortalId == request.PortalId
+                    && mapping.FacilityId == request.FacilityId)
+            : default;
+        if ((isPatient && patientMapping == default)
+            || !await _userService.SelectFacilityAsync(userId, request, cancellationToken))
+        {
+            return Forbid();
+        }
+        var tokenId = User.FindFirstValue(JwtRegisteredClaimNames.Jti);
+        if (string.IsNullOrWhiteSpace(tokenId)
+            || !await _userService.UpdateSessionContextAsync(userId, tokenId, request, cancellationToken))
         {
             return Forbid();
         }

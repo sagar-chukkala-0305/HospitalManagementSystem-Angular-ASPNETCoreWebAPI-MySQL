@@ -105,7 +105,56 @@ public class AdminDbContext
                 portalConnection, portalId, cancellationToken);
             await EnsureBillingTableSchemaAsync(
                 portalConnection, portalId, cancellationToken);
+            await EnsureWorkQueueSchemaAsync(portalConnection, cancellationToken);
         }
+    }
+
+    private static async Task EnsureWorkQueueSchemaAsync(
+        MySqlConnection connection,
+        CancellationToken cancellationToken)
+    {
+        using var schemaStream = typeof(AdminDbContext).Assembly.GetManifestResourceStream(
+            "HospitalManagement.DAL.Database.WorkQueueSchema.sql")
+            ?? throw new InvalidOperationException("The work queue schema resource is missing.");
+        using var schemaReader = new StreamReader(schemaStream);
+        var schema = await schemaReader.ReadToEndAsync(cancellationToken);
+        new MySqlScript(connection, schema).Execute();
+    }
+
+    public async Task EnsureAdminSchemaUpdatesAsync(CancellationToken cancellationToken = default)
+    {
+        using var connection = await OpenConnectionAsync(cancellationToken);
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT EXISTS(
+                SELECT 1
+                FROM information_schema.columns
+                WHERE table_schema = DATABASE()
+                  AND table_name = 'users'
+                  AND column_name = 'portal_id'
+            );
+            """;
+        if (!Convert.ToBoolean(await command.ExecuteScalarAsync(cancellationToken)))
+        {
+            await ExecuteSchemaCommandAsync(
+                connection,
+                "ALTER TABLE users ADD COLUMN portal_id INT NULL AFTER phone;",
+                cancellationToken);
+        }
+
+        await ExecuteSchemaCommandAsync(connection, """
+            CREATE TABLE IF NOT EXISTS patient_accounts (
+                patient_account_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+                user_id BIGINT UNSIGNED NOT NULL,
+                portal_id BIGINT UNSIGNED NOT NULL,
+                facility_id BIGINT UNSIGNED NOT NULL,
+                patient_id BIGINT UNSIGNED NOT NULL,
+                PRIMARY KEY (patient_account_id),
+                UNIQUE KEY uq_patient_accounts_user_portal (user_id, portal_id),
+                UNIQUE KEY uq_patient_accounts_patient_portal (portal_id, patient_id),
+                KEY ix_patient_accounts_portal_facility (portal_id, facility_id)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+            """, cancellationToken);
     }
 
     private static async Task EnsureBillingTableSchemaAsync(

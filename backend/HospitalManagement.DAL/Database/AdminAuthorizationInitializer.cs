@@ -12,12 +12,6 @@ public sealed class AdminAuthorizationInitializer
     public async Task EnsureSeededAsync(CancellationToken cancellationToken)
     {
         using var connection = await _database.OpenConnectionAsync(cancellationToken);
-        using var command = connection.CreateCommand();
-        command.CommandText = "SELECT EXISTS(SELECT 1 FROM tabs);";
-        if (Convert.ToBoolean(await command.ExecuteScalarAsync(cancellationToken)))
-        {
-            return;
-        }
 
         await using var schemaStream = typeof(AdminAuthorizationInitializer).Assembly.GetManifestResourceStream(
             "HospitalManagement.DAL.Database.AdminAuthorizationSeed.sql")

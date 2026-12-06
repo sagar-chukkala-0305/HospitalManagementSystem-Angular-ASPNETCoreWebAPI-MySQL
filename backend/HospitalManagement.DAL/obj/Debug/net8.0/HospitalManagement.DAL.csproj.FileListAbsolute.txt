@@ -13,3 +13,4 @@ D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManag
 D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DAL\obj\Debug\net8.0\refint\HospitalManagement.DAL.dll
 D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DAL\obj\Debug\net8.0\HospitalManagement.DAL.pdb
 D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DAL\obj\Debug\net8.0\ref\HospitalManagement.DAL.dll
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DAL\obj\Debug\net8.0\HospitalManagement.DAL.sourcelink.json

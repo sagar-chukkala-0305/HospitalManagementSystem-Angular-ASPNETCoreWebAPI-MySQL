@@ -15,3 +15,4 @@ D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManag
 D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.BLL\obj\Debug\net8.0\refint\HospitalManagement.BLL.dll
 D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.BLL\obj\Debug\net8.0\HospitalManagement.BLL.pdb
 D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.BLL\obj\Debug\net8.0\ref\HospitalManagement.BLL.dll
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.BLL\obj\Debug\net8.0\HospitalManagement.BLL.sourcelink.json

@@ -86,3 +86,4 @@ D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManag
 D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.API\obj\Debug\net8.0\HospitalManagement.API.pdb
 D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.API\obj\Debug\net8.0\HospitalManagement.API.genruntimeconfig.cache
 D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.API\obj\Debug\net8.0\ref\HospitalManagement.API.dll
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.API\obj\Debug\net8.0\HospitalManagement.API.sourcelink.json

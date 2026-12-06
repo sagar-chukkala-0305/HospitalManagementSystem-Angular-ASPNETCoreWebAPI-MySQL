@@ -15,6 +15,38 @@ public sealed class PatientRepository : IPatientRepository
         _database = database;
     }
 
+    public async Task<IReadOnlyList<PatientAccountOptionDTO>> GetPatientAccountOptionsAsync(
+        long portalId,
+        CancellationToken cancellationToken)
+    {
+        using var connection = await _database.OpenPortalConnectionAsync(portalId, cancellationToken);
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT patient_id, facility_id, medical_record_number,
+                   CONCAT_WS(' ', first_name, last_name) AS patient_name
+            FROM patients
+            WHERE portal_id = @portalId
+              AND is_active = 1
+            ORDER BY last_name, first_name, patient_id;
+            """;
+        command.Parameters.AddWithValue("@portalId", portalId);
+
+        var options = new List<PatientAccountOptionDTO>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            options.Add(new PatientAccountOptionDTO
+            {
+                PatientId = reader.GetInt64(reader.GetOrdinal("patient_id")),
+                FacilityId = reader.GetInt64(reader.GetOrdinal("facility_id")),
+                MedicalRecordNumber = reader.GetString(reader.GetOrdinal("medical_record_number")),
+                PatientName = reader.GetString(reader.GetOrdinal("patient_name"))
+            });
+        }
+
+        return options;
+    }
+
     public async Task<ApiResponse<PatientDTO>> CreatePatientAsync(
         PatientDTO patient,
         CancellationToken cancellationToken)
@@ -158,6 +190,7 @@ public sealed class PatientRepository : IPatientRepository
             FROM patients
             WHERE portal_id = @portalId
               AND facility_id = @facilityId
+              AND (@patientId IS NULL OR patient_id = @patientId)
               AND (@searchTerm IS NULL OR medical_record_number LIKE CONCAT('%', @searchTerm, '%')
                    OR first_name LIKE CONCAT('%', @searchTerm, '%')
                    OR last_name LIKE CONCAT('%', @searchTerm, '%')
@@ -175,6 +208,7 @@ public sealed class PatientRepository : IPatientRepository
             FROM patients
             WHERE portal_id = @portalId
               AND facility_id = @facilityId
+              AND (@patientId IS NULL OR patient_id = @patientId)
               AND (@searchTerm IS NULL OR medical_record_number LIKE CONCAT('%', @searchTerm, '%')
                    OR first_name LIKE CONCAT('%', @searchTerm, '%')
                    OR last_name LIKE CONCAT('%', @searchTerm, '%')
@@ -240,6 +274,9 @@ public sealed class PatientRepository : IPatientRepository
     {
         command.Parameters.AddWithValue("@portalId", request.PortalId);
         command.Parameters.AddWithValue("@facilityId", request.FacilityId);
+        command.Parameters.AddWithValue("@patientId", request.PatientId.HasValue
+            ? request.PatientId.Value
+            : DBNull.Value);
         command.Parameters.AddWithValue("@searchTerm", searchTerm is null ? DBNull.Value : searchTerm);
     }
 

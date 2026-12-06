@@ -6,7 +6,8 @@ namespace HospitalManagement.API.Controllers;
 public abstract class AdministrationControllerBase : ControllerBase
 {
     protected bool HasPermission(string resource, string action, long? portalId = null)
-        => User.Claims.Any(claim =>
+        => (!IsPatientRole || string.Equals(action, "view", StringComparison.OrdinalIgnoreCase))
+            && User.Claims.Any(claim =>
         {
             if (claim.Type != "permission")
             {
@@ -41,11 +42,51 @@ public abstract class AdministrationControllerBase : ControllerBase
             ? userId
             : null;
 
+    protected bool IsPatientRole => User.IsInRole("Patient");
+
+    protected (long PortalId, long FacilityId, long PatientId)? GetPatientAccount(long portalId)
+    {
+        foreach (var claim in User.FindAll("patient_account"))
+        {
+            var values = claim.Value.Split(':');
+            if (values.Length == 3
+                && long.TryParse(values[0], out var mappedPortalId)
+                && mappedPortalId == portalId
+                && long.TryParse(values[1], out var facilityId)
+                && long.TryParse(values[2], out var patientId))
+            {
+                return (mappedPortalId, facilityId, patientId);
+            }
+        }
+
+        return null;
+    }
+
     protected bool HasPortalAccess(long portalId)
         => User.Claims.Any(claim =>
             claim.Type == "portal_id"
             && long.TryParse(claim.Value, out var grantedPortalId)
             && grantedPortalId == portalId);
+
+    protected bool HasPortalPermission(string resource, string action, long portalId)
+        => HasPermission(resource, action, portalId)
+            && (HasPortalAccess(portalId) || HasPermission(resource, action));
+
+    protected bool HasAnyPortalPermission(string resource, string action)
+        => User.Claims.Any(claim =>
+        {
+            if (claim.Type != "permission") return false;
+            var parts = claim.Value.Split(':');
+            return parts.Length == 4
+                && string.Equals(parts[0], "portal", StringComparison.OrdinalIgnoreCase)
+                && long.TryParse(parts[1], out var portalId)
+                && HasPortalAccess(portalId)
+                && string.Equals(
+                    NormalizeResource(parts[2]),
+                    NormalizeResource(resource),
+                    StringComparison.OrdinalIgnoreCase)
+                && string.Equals(parts[3], action, StringComparison.OrdinalIgnoreCase);
+        });
 
     protected bool HasFacilityAccess(long facilityId)
         => User.Claims.Any(claim =>

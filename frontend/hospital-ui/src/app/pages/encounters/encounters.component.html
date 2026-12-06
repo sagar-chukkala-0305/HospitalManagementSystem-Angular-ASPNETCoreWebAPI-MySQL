@@ -34,7 +34,7 @@
         </svg>
         <span>Refresh</span>
       </button>
-      <button class="add-button" type="button" (click)="openCreate()">
+      <button *ngIf="canCreate" class="add-button" type="button" (click)="openCreate()">
         <span aria-hidden="true">+</span> Add encounter
       </button>
     </div>
@@ -105,12 +105,14 @@
                 [attr.aria-label]="'View encounter ' + encounter.encounterId"
                 (click)="openView(encounter)">View</button>
               <button
+                *ngIf="canUpdate"
                 type="button"
                 class="edit-action"
                 [disabled]="!canModify(encounter)"
                 [attr.aria-label]="'Edit encounter ' + encounter.encounterId"
                 (click)="openEdit(encounter)">Edit</button>
               <button
+                *ngIf="canDelete"
                 type="button"
                 class="delete-action"
                 [disabled]="!canModify(encounter)"
@@ -124,7 +126,7 @@
                 <span class="empty-icon" aria-hidden="true">EN</span>
                 <strong>No encounters found</strong>
                 <p>{{ searchTerm ? 'Try another search term.' : 'No encounters are recorded for this facility yet.' }}</p>
-                <button type="button" (click)="openCreate()">Add the first encounter</button>
+                <button *ngIf="canCreate" type="button" (click)="openCreate()">Add the first encounter</button>
               </div>
             </td>
           </tr>
@@ -259,7 +261,7 @@
         </div>
         <footer class="modal-footer">
           <button class="secondary-button" type="button" (click)="closeModal()">Close</button>
-          <button class="primary-button" type="button" [disabled]="!canModify(encounter)" (click)="openEdit(encounter)">Edit encounter</button>
+          <button *ngIf="canUpdate" class="primary-button" type="button" [disabled]="!canModify(encounter)" (click)="openEdit(encounter)">Edit encounter</button>
         </footer>
       </ng-container>
 
@@ -271,7 +273,7 @@
         </div>
         <footer class="modal-footer">
           <button class="secondary-button" type="button" [disabled]="saving" (click)="closeModal()">Keep encounter</button>
-          <button class="danger-button" type="button" [disabled]="saving" (click)="confirmVoid()">
+          <button *ngIf="canDelete" class="danger-button" type="button" [disabled]="saving" (click)="confirmVoid()">
             <span class="button-spinner" *ngIf="saving"></span>
             {{ saving ? 'Voiding...' : 'Void encounter' }}
           </button>

@@ -416,26 +416,29 @@ export class MainLayoutComponent implements OnInit {
         { label: 'Appointments', routePath: '/appointments', resource: 'appointments', portalScoped: true, glyph: 'AP' },
         { label: 'Providers', routePath: '/providers', resource: 'providers', portalScoped: true, glyph: 'PR' },
         { label: 'Medications', routePath: '/medications', resource: 'medications', portalScoped: true, glyph: 'RX' },
+        { label: 'Pharmacy Queue', routePath: '/pharmacy', resource: 'pharmacy', portalScoped: true, glyph: 'PH' },
         { label: 'Encounters', routePath: '/encounters', resource: 'encounters', portalScoped: true, glyph: 'EN' },
         { label: 'Laboratory', routePath: '/labs', resource: 'labs', portalScoped: true, glyph: 'LB' },
+        { label: 'Lab Request Queue', routePath: '/labqueue', resource: 'labqueue', portalScoped: true, glyph: 'LQ' },
         { label: 'Billing', routePath: '/bills', resource: 'bills', portalScoped: true, glyph: 'BL' }
       ]
     },
     {
       label: 'Administration',
       links: [
-        { label: 'Users', routePath: '/users', resource: 'users', portalScoped: false, glyph: 'US' },
-        { label: 'Facilities', routePath: '/facilities', resource: 'facilities', portalScoped: false, glyph: 'FA' },
-        { label: 'Portals', routePath: '/portals', resource: 'portals', portalScoped: false, glyph: 'PO' },
-        { label: 'Specialties', routePath: '/specialties', resource: 'specialties', portalScoped: false, glyph: 'SP' },
-        { label: 'User Facilities', routePath: '/userfacilities', resource: 'userfacilities', portalScoped: false, glyph: 'UF' },
-        { label: 'User Specialties', routePath: '/userspecialties', resource: 'userspecialties', portalScoped: false, glyph: 'US' },
-        { label: 'Roles', routePath: '/roles', resource: 'roles', portalScoped: false, glyph: 'RO' },
-        { label: 'User Roles', routePath: '/userroles', resource: 'userroles', portalScoped: false, glyph: 'UR' },
-        { label: 'Authorization', routePath: '/authorization', resource: 'authorization', portalScoped: false, glyph: 'AU' },
-        { label: 'Sessions', routePath: '/sessions', resource: 'sessions', portalScoped: false, glyph: 'SE' },
-        { label: 'Login Tracking', routePath: '/userlogintracking', resource: 'userlogintracking', portalScoped: false, glyph: 'LT' },
-        { label: 'Authentication', routePath: '/authentication', resource: 'authentication', portalScoped: false, glyph: 'AT' }
+        { label: 'Users', routePath: '/users', resource: 'users', portalScoped: true, glyph: 'US' },
+        { label: 'Facilities', routePath: '/facilities', resource: 'facilities', portalScoped: true, glyph: 'FA' },
+        { label: 'Portals', routePath: '/portals', resource: 'portals', portalScoped: true, glyph: 'PO' },
+        { label: 'Specialties', routePath: '/specialties', resource: 'specialties', portalScoped: true, glyph: 'SP' },
+        { label: 'User Facilities', routePath: '/userfacilities', resource: 'userfacilities', portalScoped: true, glyph: 'UF' },
+        { label: 'User Specialties', routePath: '/userspecialties', resource: 'userspecialties', portalScoped: true, glyph: 'US' },
+        { label: 'Roles', routePath: '/roles', resource: 'roles', portalScoped: true, glyph: 'RO' },
+        { label: 'User Roles', routePath: '/userroles', resource: 'userroles', portalScoped: true, glyph: 'UR' },
+        { label: 'Patient Accounts', routePath: '/patientaccounts', resource: 'patientaccounts', portalScoped: true, glyph: 'PA' },
+        { label: 'Authorization', routePath: '/authorization', resource: 'authorization', portalScoped: true, glyph: 'AU' },
+        { label: 'Sessions', routePath: '/sessions', resource: 'sessions', portalScoped: true, glyph: 'SE' },
+        { label: 'Login Tracking', routePath: '/userlogintracking', resource: 'userlogintracking', portalScoped: true, glyph: 'LT' },
+        { label: 'Authentication', routePath: '/authentication', resource: 'authentication', portalScoped: true, glyph: 'AT' }
       ]
     }
   ];

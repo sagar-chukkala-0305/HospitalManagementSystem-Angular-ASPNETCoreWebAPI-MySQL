@@ -28,7 +28,7 @@
         (click)="loadBills()">
         <span aria-hidden="true">↻</span> Refresh
       </button>
-      <button class="add-button" type="button" (click)="openCreate()">
+      <button *ngIf="canCreate" class="add-button" type="button" (click)="openCreate()">
         <span aria-hidden="true">+</span> Add bill
       </button>
     </div>
@@ -101,12 +101,14 @@
                 [attr.aria-label]="'View bill ' + bill.billNumber"
                 (click)="openView(bill)">View</button>
               <button
+                *ngIf="canUpdate"
                 type="button"
                 class="edit-action"
                 [disabled]="!canModify(bill)"
                 [attr.aria-label]="'Edit bill ' + bill.billNumber"
                 (click)="openEdit(bill)">Edit</button>
               <button
+                *ngIf="canDelete"
                 type="button"
                 class="delete-action"
                 [disabled]="!canModify(bill)"
@@ -120,7 +122,7 @@
                 <span class="empty-icon" aria-hidden="true">BL</span>
                 <strong>No billing records found</strong>
                 <p>{{ searchTerm ? 'Try another search term.' : 'No bills are recorded for this facility yet.' }}</p>
-                <button type="button" (click)="openCreate()">Add the first bill</button>
+                <button *ngIf="canCreate" type="button" (click)="openCreate()">Add the first bill</button>
               </div>
             </td>
           </tr>
@@ -272,7 +274,7 @@
         </div>
         <footer class="modal-footer">
           <button class="secondary-button" type="button" [disabled]="saving" (click)="closeModal()">Keep bill</button>
-          <button class="danger-button" type="button" [disabled]="saving" (click)="confirmCancel()">
+          <button *ngIf="canDelete" class="danger-button" type="button" [disabled]="saving" (click)="confirmCancel()">
             <span class="button-spinner" *ngIf="saving"></span>
             {{ saving ? 'Cancelling...' : 'Cancel bill' }}
           </button>

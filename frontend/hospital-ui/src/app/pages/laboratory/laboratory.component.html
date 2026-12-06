@@ -28,7 +28,7 @@
         (click)="loadLaboratories()">
         <span aria-hidden="true">↻</span> Refresh
       </button>
-      <button class="add-button" type="button" (click)="openCreate()">
+      <button *ngIf="canCreate" class="add-button" type="button" (click)="openCreate()">
         <span aria-hidden="true">+</span> Add laboratory
       </button>
     </div>
@@ -105,12 +105,14 @@
                 [attr.aria-label]="'View lab ' + laboratory.labId"
                 (click)="openView(laboratory)">View</button>
               <button
+                *ngIf="canUpdate"
                 type="button"
                 class="edit-action"
                 [disabled]="!canModify(laboratory)"
                 [attr.aria-label]="'Edit lab ' + laboratory.labId"
                 (click)="openEdit(laboratory)">Edit</button>
               <button
+                *ngIf="canDelete"
                 type="button"
                 class="delete-action"
                 [disabled]="!canModify(laboratory)"
@@ -124,7 +126,7 @@
                 <span class="empty-icon" aria-hidden="true">LB</span>
                 <strong>No laboratory records found</strong>
                 <p>{{ searchTerm ? 'Try another search term.' : 'No laboratory orders are recorded for this facility yet.' }}</p>
-                <button type="button" (click)="openCreate()">Add the first laboratory order</button>
+                <button *ngIf="canCreate" type="button" (click)="openCreate()">Add the first laboratory order</button>
               </div>
             </td>
           </tr>
@@ -275,7 +277,7 @@
         </div>
         <footer class="modal-footer">
           <button class="secondary-button" type="button" [disabled]="saving" (click)="closeModal()">Keep order</button>
-          <button class="danger-button" type="button" [disabled]="saving" (click)="confirmCancel()">
+          <button *ngIf="canDelete" class="danger-button" type="button" [disabled]="saving" (click)="confirmCancel()">
             <span class="button-spinner" *ngIf="saving"></span>
             {{ saving ? 'Cancelling...' : 'Cancel order' }}
           </button>

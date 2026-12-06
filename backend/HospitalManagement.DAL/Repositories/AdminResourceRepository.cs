@@ -45,6 +45,11 @@ public sealed class AdminResourceRepository : IAdminResourceRepository
                 ["user_role_id", "user_id", "role_id", "portal_id", "facility_id"],
                 ["user_id", "role_id", "portal_id", "facility_id"],
                 ["user_id", "role_id", "portal_id", "facility_id"], false),
+            ["patientaccounts"] = new(
+                "patient_accounts", "patient_account_id",
+                ["patient_account_id", "user_id", "portal_id", "facility_id", "patient_id"],
+                ["user_id", "portal_id", "facility_id", "patient_id"],
+                ["user_id", "portal_id", "facility_id", "patient_id"], false),
             ["authorization"] = new(
                 "authorization", "authorization_id",
                 ["authorization_id", "role_id", "tab_id", "can_view", "can_create", "can_update", "can_delete", "can_export"],
@@ -61,7 +66,11 @@ public sealed class AdminResourceRepository : IAdminResourceRepository
             ["authentication"] = new(
                 "authentication", "authentication_id",
                 ["authentication_id", "user_id", "auth_type", "expires_on", "verified_on", "created_on"],
-                [], ["user_id", "auth_type"], false, true)
+                [], ["user_id", "auth_type"], false, true),
+            ["tabs"] = new(
+                "tabs", "tab_id",
+                ["tab_id", "tab_name", "tab_key", "route_path", "module_id", "display_order", "is_default_dashboard", "is_active"],
+                [], ["tab_name", "tab_key"], false, true)
         };
 
     private readonly AdminDbContext _database;
@@ -74,22 +83,40 @@ public sealed class AdminResourceRepository : IAdminResourceRepository
     public async Task<IReadOnlyList<AdminRecordDTO>> GetAllAsync(
         string resource,
         string? searchTerm,
+        long? portalId,
         CancellationToken cancellationToken)
     {
         var definition = GetDefinition(resource);
+        if (IsAuditResource(resource))
+        {
+            return await GetLatestAuditRecordsAsync(resource, searchTerm, cancellationToken);
+        }
+        if (resource.Equals("userfacilities", StringComparison.OrdinalIgnoreCase))
+        {
+            return await GetUserFacilityRecordsAsync(searchTerm, portalId, cancellationToken);
+        }
+
         using var connection = await _database.OpenConnectionAsync(cancellationToken);
         using var command = connection.CreateCommand();
-        var whereClause = string.Empty;
+        var conditions = new List<string>();
+        if ((string.Equals(resource, "userroles", StringComparison.OrdinalIgnoreCase)
+             || string.Equals(resource, "patientaccounts", StringComparison.OrdinalIgnoreCase))
+            && portalId.HasValue)
+        {
+            conditions.Add("portal_id = @portalId");
+            command.Parameters.AddWithValue("@portalId", portalId.Value);
+        }
         if (!string.IsNullOrWhiteSpace(searchTerm))
         {
-            whereClause = " WHERE (" + string.Join(" OR ", definition.SearchColumns
-                .Select((column, index) => $"CAST({column} AS CHAR) LIKE @search{index}")) + ")";
+            conditions.Add("(" + string.Join(" OR ", definition.SearchColumns
+                .Select((column, index) => $"CAST({column} AS CHAR) LIKE @search{index}")) + ")");
             for (var index = 0; index < definition.SearchColumns.Length; index++)
             {
                 command.Parameters.AddWithValue($"@search{index}", $"%{searchTerm.Trim()}%");
             }
         }
 
+        var whereClause = conditions.Count == 0 ? string.Empty : $" WHERE {string.Join(" AND ", conditions)}";
         command.CommandText =
             $"SELECT {string.Join(", ", definition.Columns)} FROM {definition.Table}{whereClause} " +
             $"ORDER BY {definition.IdColumn} DESC";
@@ -103,12 +130,232 @@ public sealed class AdminResourceRepository : IAdminResourceRepository
         return records;
     }
 
+    private async Task<IReadOnlyList<AdminRecordDTO>> GetLatestAuditRecordsAsync(
+        string resource,
+        string? searchTerm,
+        CancellationToken cancellationToken)
+    {
+        var searchFilter = string.IsNullOrWhiteSpace(searchTerm)
+            ? string.Empty
+            : resource.ToLowerInvariant() switch
+            {
+                "sessions" => """
+                    WHERE COALESCE(u.username, '') LIKE @search
+                       OR COALESCE(p.portal_name, '') LIKE @search
+                       OR COALESCE(f.facility_name, '') LIKE @search
+                    """,
+                "userlogintracking" => """
+                    WHERE COALESCE(u.username, t.username_entered, '') LIKE @search
+                       OR COALESCE(p.portal_name, '') LIKE @search
+                       OR COALESCE(f.facility_name, '') LIKE @search
+                       OR COALESCE(t.login_status, '') LIKE @search
+                    """,
+                _ => """
+                    WHERE COALESCE(u.username, '') LIKE @search
+                       OR COALESCE(a.auth_type, '') LIKE @search
+                       OR COALESCE(p.portal_name, '') LIKE @search
+                       OR COALESCE(f.facility_name, '') LIKE @search
+                    """
+            };
+
+        var query = resource.ToLowerInvariant() switch
+        {
+            "sessions" => """
+                SELECT s.session_id, s.user_id, u.username,
+                       s.portal_id, p.portal_name, s.facility_id, f.facility_name,
+                       s.created_on, s.expires_on, s.revoked_on, s.ip_address, s.user_agent
+                FROM sessions s
+                INNER JOIN (
+                    SELECT user_id, MAX(session_id) AS session_id
+                    FROM sessions
+                    GROUP BY user_id
+                ) latest ON latest.session_id = s.session_id
+                LEFT JOIN users u ON u.user_id = s.user_id
+                LEFT JOIN portals p ON p.portal_id = s.portal_id
+                LEFT JOIN facilities f ON f.facility_id = s.facility_id
+                """ + searchFilter + " ORDER BY s.session_id DESC;",
+            "userlogintracking" => """
+                SELECT t.login_tracking_id, t.user_id,
+                       COALESCE(u.username, t.username_entered) AS username,
+                       COALESCE(t.portal_id, latest_session.portal_id) AS portal_id,
+                       p.portal_name,
+                       latest_session.facility_id, f.facility_name,
+                       t.username_entered, t.login_status, t.failure_reason,
+                       t.ip_address, t.user_agent, t.logged_on
+                FROM userlogintracking t
+                INNER JOIN (
+                    SELECT user_id, MAX(login_tracking_id) AS login_tracking_id
+                    FROM userlogintracking
+                    WHERE user_id IS NOT NULL
+                    GROUP BY user_id
+                ) latest ON latest.login_tracking_id = t.login_tracking_id
+                LEFT JOIN users u ON u.user_id = t.user_id
+                LEFT JOIN (
+                    SELECT s1.user_id, s1.portal_id, s1.facility_id
+                    FROM sessions s1
+                    INNER JOIN (
+                        SELECT user_id, MAX(session_id) AS session_id
+                        FROM sessions
+                        GROUP BY user_id
+                    ) latest_s ON latest_s.session_id = s1.session_id
+                ) latest_session ON latest_session.user_id = t.user_id
+                LEFT JOIN portals p ON p.portal_id = COALESCE(t.portal_id, latest_session.portal_id)
+                LEFT JOIN facilities f ON f.facility_id = latest_session.facility_id
+                """ + searchFilter + " ORDER BY t.login_tracking_id DESC;",
+            _ => """
+                SELECT a.authentication_id, a.user_id, u.username,
+                       latest_session.portal_id, p.portal_name,
+                       latest_session.facility_id, f.facility_name,
+                       a.auth_type, a.expires_on, a.verified_on, a.created_on
+                FROM authentication a
+                INNER JOIN (
+                    SELECT user_id, MAX(authentication_id) AS authentication_id
+                    FROM authentication
+                    WHERE user_id IS NOT NULL
+                    GROUP BY user_id
+                ) latest ON latest.authentication_id = a.authentication_id
+                LEFT JOIN users u ON u.user_id = a.user_id
+                LEFT JOIN (
+                    SELECT s1.user_id, s1.portal_id, s1.facility_id
+                    FROM sessions s1
+                    INNER JOIN (
+                        SELECT user_id, MAX(session_id) AS session_id
+                        FROM sessions
+                        GROUP BY user_id
+                    ) latest_s ON latest_s.session_id = s1.session_id
+                ) latest_session ON latest_session.user_id = a.user_id
+                LEFT JOIN portals p ON p.portal_id = latest_session.portal_id
+                LEFT JOIN facilities f ON f.facility_id = latest_session.facility_id
+                """ + searchFilter + " ORDER BY a.authentication_id DESC;"
+        };
+
+        using var connection = await _database.OpenConnectionAsync(cancellationToken);
+        using var command = connection.CreateCommand();
+        command.CommandText = query;
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            command.Parameters.AddWithValue("@search", $"%{searchTerm.Trim()}%");
+        }
+
+        var records = new List<AdminRecordDTO>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            var fields = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+            for (var index = 0; index < reader.FieldCount; index++)
+            {
+                fields[reader.GetName(index)] = reader.IsDBNull(index) ? null : reader.GetValue(index);
+            }
+
+            var idColumn = resource.ToLowerInvariant() switch
+            {
+                "sessions" => "session_id",
+                "userlogintracking" => "login_tracking_id",
+                _ => "authentication_id"
+            };
+            records.Add(new AdminRecordDTO(Convert.ToInt64(fields[idColumn]), fields));
+        }
+
+        return records;
+    }
+
+    private static bool IsAuditResource(string resource)
+        => resource.Equals("sessions", StringComparison.OrdinalIgnoreCase)
+            || resource.Equals("userlogintracking", StringComparison.OrdinalIgnoreCase)
+            || resource.Equals("authentication", StringComparison.OrdinalIgnoreCase);
+
+    private async Task<IReadOnlyList<AdminRecordDTO>> GetUserFacilityRecordsAsync(
+        string? searchTerm,
+        long? portalId,
+        CancellationToken cancellationToken)
+    {
+        using var connection = await _database.OpenConnectionAsync(cancellationToken);
+        using var command = connection.CreateCommand();
+        var conditions = new List<string>();
+        if (portalId.HasValue)
+        {
+            conditions.Add("f.portal_id = @portalId");
+            command.Parameters.AddWithValue("@portalId", portalId.Value);
+        }
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            conditions.Add("""
+                (COALESCE(u.username, '') LIKE @search
+                 OR COALESCE(f.facility_name, '') LIKE @search
+                 OR CAST(uf.user_id AS CHAR) LIKE @search
+                 OR CAST(uf.facility_id AS CHAR) LIKE @search)
+                """);
+            command.Parameters.AddWithValue("@search", $"%{searchTerm.Trim()}%");
+        }
+
+        var whereClause = conditions.Count == 0 ? string.Empty : $"WHERE {string.Join(" AND ", conditions)}";
+        command.CommandText = $"""
+            SELECT uf.user_facility_id, uf.user_id, u.username,
+                   uf.facility_id, f.facility_name, f.portal_id,
+                   uf.is_default, uf.is_active
+            FROM userfacilities uf
+            INNER JOIN facilities f ON f.facility_id = uf.facility_id
+            LEFT JOIN users u ON u.user_id = uf.user_id
+            {whereClause}
+            ORDER BY uf.user_facility_id DESC;
+            """;
+
+        return await ReadJoinedRecordsAsync(command, "user_facility_id", cancellationToken);
+    }
+
+    private async Task<AdminRecordDTO?> GetUserFacilityByIdAsync(
+        long id,
+        CancellationToken cancellationToken)
+    {
+        using var connection = await _database.OpenConnectionAsync(cancellationToken);
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT uf.user_facility_id, uf.user_id, u.username,
+                   uf.facility_id, f.facility_name, f.portal_id,
+                   uf.is_default, uf.is_active
+            FROM userfacilities uf
+            INNER JOIN facilities f ON f.facility_id = uf.facility_id
+            LEFT JOIN users u ON u.user_id = uf.user_id
+            WHERE uf.user_facility_id = @id
+            LIMIT 1;
+            """;
+        command.Parameters.AddWithValue("@id", id);
+        var records = await ReadJoinedRecordsAsync(command, "user_facility_id", cancellationToken);
+        return records.FirstOrDefault();
+    }
+
+    private static async Task<IReadOnlyList<AdminRecordDTO>> ReadJoinedRecordsAsync(
+        DbCommand command,
+        string idColumn,
+        CancellationToken cancellationToken)
+    {
+        var records = new List<AdminRecordDTO>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            var fields = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+            for (var index = 0; index < reader.FieldCount; index++)
+            {
+                fields[reader.GetName(index)] = reader.IsDBNull(index) ? null : reader.GetValue(index);
+            }
+
+            records.Add(new AdminRecordDTO(Convert.ToInt64(fields[idColumn]), fields));
+        }
+
+        return records;
+    }
+
     public async Task<AdminRecordDTO?> GetByIdAsync(
         string resource,
         long id,
         CancellationToken cancellationToken)
     {
         var definition = GetDefinition(resource);
+        if (resource.Equals("userfacilities", StringComparison.OrdinalIgnoreCase))
+        {
+            return await GetUserFacilityByIdAsync(id, cancellationToken);
+        }
+
         using var connection = await _database.OpenConnectionAsync(cancellationToken);
         using var command = connection.CreateCommand();
         command.CommandText =

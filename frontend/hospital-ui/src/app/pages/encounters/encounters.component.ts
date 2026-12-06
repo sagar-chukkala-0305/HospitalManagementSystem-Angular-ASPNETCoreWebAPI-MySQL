@@ -4,6 +4,7 @@ import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/cor
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin, Observable, of, range } from 'rxjs';
 import { concatMap, map, switchMap, toArray } from 'rxjs/operators';
+import { AuthService } from '../../core/services/auth.service';
 
 interface EncounterRecord {
   encounterId: number;
@@ -119,6 +120,10 @@ export class EncountersComponent implements OnInit {
 
   readonly encounterForm: FormGroup;
 
+  get canCreate(): boolean { return this.authService.hasPermission('encounters', 'create', this.portalId); }
+  get canUpdate(): boolean { return this.authService.hasPermission('encounters', 'update', this.portalId); }
+  get canDelete(): boolean { return this.authService.hasPermission('encounters', 'delete', this.portalId); }
+
   private get portalId(): number {
     return Number(localStorage.getItem('portalId'));
   }
@@ -130,7 +135,8 @@ export class EncountersComponent implements OnInit {
   constructor(
     private readonly http: HttpClient,
     private readonly changeDetector: ChangeDetectorRef,
-    private readonly formBuilder: FormBuilder
+    private readonly formBuilder: FormBuilder,
+    private readonly authService: AuthService
   ) {
     this.encounterForm = this.formBuilder.group({
       patientId: [null, Validators.required],

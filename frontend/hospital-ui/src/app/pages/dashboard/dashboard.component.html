@@ -26,7 +26,8 @@
 
   <ng-container *ngIf="!loading && !error">
     <div class="metric-grid">
-      <article class="metric-card patients-card">
+      <button *ngIf="dashboardData.totalPatients !== null" type="button" class="metric-card patients-card"
+        (click)="openMetric('totalPatients')" [attr.aria-label]="'View patient details, ' + metricValue('totalPatients')">
         <div class="metric-card-top">
           <span class="metric-icon" aria-hidden="true">PT</span>
           <span class="metric-status">ACTIVE RECORDS</span>
@@ -34,9 +35,10 @@
         <p class="metric-label">Patients</p>
         <strong class="metric-value">{{ dashboardData.totalPatients | number }}</strong>
         <p class="metric-note">Active patient records</p>
-      </article>
+      </button>
 
-      <article class="metric-card providers-card">
+      <button *ngIf="dashboardData.totalProviders !== null" type="button" class="metric-card providers-card"
+        (click)="openMetric('totalProviders')" [attr.aria-label]="'View provider details, ' + metricValue('totalProviders')">
         <div class="metric-card-top">
           <span class="metric-icon" aria-hidden="true">PR</span>
           <span class="metric-status">CARE TEAM</span>
@@ -44,9 +46,10 @@
         <p class="metric-label">Providers</p>
         <strong class="metric-value">{{ dashboardData.totalProviders | number }}</strong>
         <p class="metric-note">Active providers at this facility</p>
-      </article>
+      </button>
 
-      <article class="metric-card appointments-card">
+      <button *ngIf="dashboardData.totalAppointments !== null" type="button" class="metric-card appointments-card"
+        (click)="openMetric('totalAppointments')" [attr.aria-label]="'View appointment details, ' + metricValue('totalAppointments')">
         <div class="metric-card-top">
           <span class="metric-icon" aria-hidden="true">AP</span>
           <span class="metric-status">ALL SCHEDULED</span>
@@ -54,9 +57,10 @@
         <p class="metric-label">Appointments</p>
         <strong class="metric-value">{{ dashboardData.totalAppointments | number }}</strong>
         <p class="metric-note">Appointments on record</p>
-      </article>
+      </button>
 
-      <article class="metric-card today-card">
+      <button *ngIf="dashboardData.todaysAppointments !== null" type="button" class="metric-card today-card"
+        (click)="openMetric('todaysAppointments')" [attr.aria-label]="'View today’s appointment details, ' + metricValue('todaysAppointments')">
         <div class="metric-card-top">
           <span class="metric-icon" aria-hidden="true">TD</span>
           <span class="metric-status">TODAY</span>
@@ -64,9 +68,10 @@
         <p class="metric-label">Today's appointments</p>
         <strong class="metric-value">{{ dashboardData.todaysAppointments | number }}</strong>
         <p class="metric-note">Scheduled for today</p>
-      </article>
+      </button>
 
-      <article class="metric-card encounters-card">
+      <button *ngIf="dashboardData.totalEncounters !== null" type="button" class="metric-card encounters-card"
+        (click)="openMetric('totalEncounters')" [attr.aria-label]="'View encounter details, ' + metricValue('totalEncounters')">
         <div class="metric-card-top">
           <span class="metric-icon" aria-hidden="true">EN</span>
           <span class="metric-status">CLINICAL ACTIVITY</span>
@@ -74,9 +79,10 @@
         <p class="metric-label">Encounters</p>
         <strong class="metric-value">{{ dashboardData.totalEncounters | number }}</strong>
         <p class="metric-note">Encounters on record</p>
-      </article>
+      </button>
 
-      <article class="metric-card labs-card">
+      <button *ngIf="dashboardData.pendingLabs !== null" type="button" class="metric-card labs-card"
+        (click)="openMetric('pendingLabs')" [attr.aria-label]="'View pending laboratory details, ' + metricValue('pendingLabs')">
         <div class="metric-card-top">
           <span class="metric-icon" aria-hidden="true">LB</span>
           <span class="metric-status">NEEDS FOLLOW-UP</span>
@@ -84,9 +90,10 @@
         <p class="metric-label">Pending laboratory</p>
         <strong class="metric-value">{{ dashboardData.pendingLabs | number }}</strong>
         <p class="metric-note">Ordered or collected tests</p>
-      </article>
+      </button>
 
-      <article class="metric-card billing-card">
+      <button *ngIf="dashboardData.outstandingBalance !== null" type="button" class="metric-card billing-card"
+        (click)="openMetric('outstandingBalance')" [attr.aria-label]="'View billing details, ' + metricValue('outstandingBalance')">
         <div class="metric-card-top">
           <span class="metric-icon" aria-hidden="true">$</span>
           <span class="metric-status">UNPAID BALANCE</span>
@@ -94,7 +101,29 @@
         <p class="metric-label">Outstanding balance</p>
         <strong class="metric-value balance-value">{{ dashboardData.outstandingBalance | number:'1.2-2' }}</strong>
         <p class="metric-note">Across open and partially paid bills</p>
-      </article>
+      </button>
+    </div>
+
+    <section class="activity-panel" *ngIf="activityMetrics().length">
+      <div class="activity-heading">
+        <div>
+          <p class="eyebrow">LIVE METRICS</p>
+          <h2>Facility activity</h2>
+        </div>
+        <span>Counts normalize to the largest visible metric</span>
+      </div>
+      <div class="activity-bars">
+        <button class="activity-row" type="button" *ngFor="let metric of activityMetrics()"
+          (click)="openMetric(metric.key)">
+          <span>{{ metric.label }}</span>
+          <span class="activity-track"><span [style.width.%]="chartWidth(metric.value)"></span></span>
+          <strong>{{ metric.value | number }}</strong>
+        </button>
+      </div>
+    </section>
+
+    <div *ngIf="activityMetrics().length === 0" class="empty-metrics">
+      Your role does not currently have access to any dashboard metrics.
     </div>
 
     <div class="dashboard-footnote">
@@ -105,3 +134,18 @@
     </div>
   </ng-container>
 </section>
+
+<div *ngIf="selectedMetric" class="metric-modal-backdrop" (click)="closeMetric()">
+  <section class="metric-modal" role="dialog" aria-modal="true" [attr.aria-label]="metricDescription(selectedMetric)"
+    (click)="$event.stopPropagation()">
+    <button class="metric-modal-close" type="button" aria-label="Close details" (click)="closeMetric()">×</button>
+    <p class="eyebrow">METRIC DETAILS</p>
+    <h2>{{ metricDescription(selectedMetric) }}</h2>
+    <strong class="metric-modal-value">{{ metricValue(selectedMetric) }}</strong>
+    <p>Data is scoped to the currently selected portal and facility. Detailed records retain their own role permissions.</p>
+    <div class="metric-modal-actions">
+      <button type="button" class="refresh-button" (click)="closeMetric()">Close</button>
+      <button type="button" class="primary-button" (click)="openMetricRecords()">Open records</button>
+    </div>
+  </section>
+</div>

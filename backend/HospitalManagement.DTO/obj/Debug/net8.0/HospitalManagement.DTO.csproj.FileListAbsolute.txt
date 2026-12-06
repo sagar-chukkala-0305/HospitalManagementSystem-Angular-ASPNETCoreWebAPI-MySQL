@@ -11,3 +11,4 @@ D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManag
 D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DTO\obj\Debug\net8.0\HospitalManagement.DTO.pdb
 D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DTO\obj\Debug\net8.0\ref\HospitalManagement.DTO.dll
 D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DTO\obj\Debug\net8.0\Hospital.BAB07F19.Up2Date
+D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DTO\obj\Debug\net8.0\HospitalManagement.DTO.sourcelink.json

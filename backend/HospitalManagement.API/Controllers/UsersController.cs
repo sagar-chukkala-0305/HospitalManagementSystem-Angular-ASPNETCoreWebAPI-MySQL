@@ -21,17 +21,27 @@ public class UsersController : AdministrationControllerBase
     [HttpGet]
     public async Task<IActionResult> GetUsers(
         [FromQuery] string? searchTerm,
+        [FromQuery] long? portalId,
+        [FromQuery] bool includeInactive,
         CancellationToken cancellationToken)
-        => HasPermission("users", "view")
-            ? Ok(await _userService.GetUsersAsync(searchTerm, cancellationToken))
-            : Forbid();
+    {
+        if (portalId.HasValue
+            ? !HasPortalPermission("users", "view", portalId.Value)
+            : !HasPermission("users", "view"))
+        {
+            return Forbid();
+        }
+
+        return Ok(await _userService.GetUsersAsync(
+            searchTerm, portalId, includeInactive, cancellationToken));
+    }
 
     [HttpGet("{id:long}")]
     public async Task<IActionResult> GetUserById(long id, CancellationToken cancellationToken)
     {
-        if (!HasPermission("users", "view")) return Forbid();
         var user = await _userService.GetUserByIdAsync(id, cancellationToken);
-        return user is null ? NotFound() : Ok(user);
+        if (user is null) return NotFound();
+        return CanManageUser(user, "view") ? Ok(user) : Forbid();
     }
 
     [HttpPost]
@@ -39,7 +49,13 @@ public class UsersController : AdministrationControllerBase
         [FromBody] CreateUserRequestDTO request,
         CancellationToken cancellationToken)
     {
-        if (!HasPermission("users", "create")) return Forbid();
+        if (request.PortalId is not int portalId
+            || (portalId == 0
+                ? !HasPermission("users", "create")
+                : !HasPortalPermission("users", "create", portalId)))
+        {
+            return Forbid();
+        }
         var user = await _userService.CreateUserAsync(request, cancellationToken);
         return CreatedAtAction(nameof(GetUserById), new { id = user.UserId }, user);
     }
@@ -50,7 +66,37 @@ public class UsersController : AdministrationControllerBase
         [FromBody] UpdateUserRequestDTO request,
         CancellationToken cancellationToken)
     {
-        if (!HasPermission("users", "update")) return Forbid();
+        var existingUser = await _userService.GetUserByIdAsync(id, cancellationToken);
+        if (existingUser is null) return NotFound();
+        if (!CanManageUser(existingUser, "update")) return Forbid();
+        if (request.PortalId is not int requestedPortalId
+            || requestedPortalId != (existingUser.PortalId ?? 0)
+            || (requestedPortalId == 0
+                ? !HasPermission("users", "update")
+                : !HasPortalPermission("users", "update", requestedPortalId)))
+        {
+            return Forbid();
+        }
+
+        var actorId = CurrentUserId;
+        var actorIsSuperAdmin = actorId.HasValue
+            && await _userService.IsSuperAdminAsync(actorId.Value, cancellationToken);
+        var targetHasProtectedRole = await _userService.HasProtectedAdminRoleAsync(id, cancellationToken);
+        if (request.IsLocked != existingUser.IsLocked && !actorIsSuperAdmin)
+        {
+            return Forbid();
+        }
+        if (targetHasProtectedRole
+            && (request.IsActive != existingUser.IsActive || request.IsLocked != existingUser.IsLocked)
+            && !actorIsSuperAdmin)
+        {
+            return Forbid();
+        }
+        if (targetHasProtectedRole && (!request.IsActive || request.IsLocked))
+        {
+            return Conflict(new { message = "Admin and Super Admin accounts must remain active and unlocked." });
+        }
+
         if (!await _userService.UpdateUserAsync(id, request, cancellationToken))
         {
             return NotFound();
@@ -68,7 +114,13 @@ public class UsersController : AdministrationControllerBase
     [HttpDelete("{id:long}")]
     public async Task<IActionResult> DeleteUser(long id, CancellationToken cancellationToken)
     {
-        if (!HasPermission("users", "delete")) return Forbid();
+        var existingUser = await _userService.GetUserByIdAsync(id, cancellationToken);
+        if (existingUser is null) return NotFound();
+        if (!CanManageUser(existingUser, "delete")) return Forbid();
+        if (await _userService.HasProtectedAdminRoleAsync(id, cancellationToken))
+        {
+            return Conflict(new { message = "Admin and Super Admin accounts cannot be deleted or locked." });
+        }
         if (!await _userService.DeleteUserAsync(id, cancellationToken))
         {
             return NotFound();
@@ -76,4 +128,9 @@ public class UsersController : AdministrationControllerBase
 
         return NoContent();
     }
+
+    private bool CanManageUser(UserSummaryDTO user, string action)
+        => user.PortalId is > 0
+            ? HasPortalPermission("users", action, user.PortalId.Value)
+            : HasPermission("users", action);
 }

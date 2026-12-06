@@ -34,7 +34,7 @@
         </svg>
         <span>Refresh</span>
       </button>
-      <button class="add-button" type="button" (click)="openCreate()">
+      <button *ngIf="canCreate" class="add-button" type="button" (click)="openCreate()">
         <span aria-hidden="true">+</span> Add appointment
       </button>
     </div>
@@ -103,12 +103,14 @@
                 [attr.aria-label]="'View appointment ' + appointment.appointmentId"
                 (click)="openView(appointment)">View</button>
               <button
+                *ngIf="canUpdate"
                 type="button"
                 class="edit-action"
                 [disabled]="!canModify(appointment)"
                 [attr.aria-label]="'Edit appointment ' + appointment.appointmentId"
                 (click)="openEdit(appointment)">Edit</button>
               <button
+                *ngIf="canDelete"
                 type="button"
                 class="delete-action"
                 [disabled]="!canModify(appointment)"
@@ -122,7 +124,7 @@
                 <span class="empty-icon" aria-hidden="true">AP</span>
                 <strong>No appointments found</strong>
                 <p>{{ searchTerm ? 'Try another search term.' : 'No appointments are scheduled for this facility yet.' }}</p>
-                <button type="button" (click)="openCreate()">Schedule the first appointment</button>
+                <button *ngIf="canCreate" type="button" (click)="openCreate()">Schedule the first appointment</button>
               </div>
             </td>
           </tr>
@@ -251,7 +253,7 @@
         </div>
         <footer class="modal-footer">
           <button class="secondary-button" type="button" (click)="closeModal()">Close</button>
-          <button class="primary-button" type="button" [disabled]="!canModify(appointment)" (click)="openEdit(appointment)">Edit appointment</button>
+          <button *ngIf="canUpdate" class="primary-button" type="button" [disabled]="!canModify(appointment)" (click)="openEdit(appointment)">Edit appointment</button>
         </footer>
       </ng-container>
 
@@ -263,7 +265,7 @@
         </div>
         <footer class="modal-footer">
           <button class="secondary-button" type="button" [disabled]="saving" (click)="closeModal()">Keep appointment</button>
-          <button class="danger-button" type="button" [disabled]="saving" (click)="confirmCancel()">
+          <button *ngIf="canDelete" class="danger-button" type="button" [disabled]="saving" (click)="confirmCancel()">
             <span class="button-spinner" *ngIf="saving"></span>
             {{ saving ? 'Cancelling...' : 'Cancel appointment' }}
           </button>

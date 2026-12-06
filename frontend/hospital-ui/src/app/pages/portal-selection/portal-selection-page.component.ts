@@ -1,14 +1,15 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { AuthService } from '../../core/services/auth.service';
+import { AuthService, Portal } from '../../core/services/auth.service';
 import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-portal-selection',
   standalone: false,
-  templateUrl: './portal-selection-page.component.html'
+  templateUrl: './portal-selection-page.component.html',
+  styleUrls: ['./portal-selection-page.component.css']
 })
 export class PortalSelectionPageComponent implements OnInit {
-  portals: any[] = [];
+  portals: Portal[] = [];
   loading = true;
   error = '';
 
@@ -23,6 +24,9 @@ export class PortalSelectionPageComponent implements OnInit {
   }
 
   loadPortals(): void {
+    this.loading = true;
+    this.error = '';
+    this.portals = [];
     this.authService.getPortals().subscribe({
       next: (portals) => {
         this.portals = portals;
@@ -38,8 +42,12 @@ export class PortalSelectionPageComponent implements OnInit {
     });
   }
 
-  selectPortal(portal: any): void {
-    this.authService.selectPortal(portal.portalId);
+  selectPortal(portal: Portal): void {
+    this.authService.selectPortal(portal.portalId, portal.portalName);
     this.router.navigate(['/facility-selection']);
+  }
+
+  signOut(): void {
+    this.authService.logout();
   }
 }

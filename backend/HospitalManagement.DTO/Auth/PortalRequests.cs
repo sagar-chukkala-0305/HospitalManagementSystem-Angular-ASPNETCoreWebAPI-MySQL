@@ -16,6 +16,13 @@ public class CreatePortalRequestDTO
     public bool IsActive { get; set; } = true;
 }
 
-public sealed class UpdatePortalRequestDTO : CreatePortalRequestDTO
+public sealed class UpdatePortalRequestDTO
 {
+    [Required, StringLength(150)]
+    public string PortalName { get; set; } = string.Empty;
+
+    [Required, StringLength(100)]
+    public string PortalAlias { get; set; } = string.Empty;
+
+    public bool IsActive { get; set; }
 }
