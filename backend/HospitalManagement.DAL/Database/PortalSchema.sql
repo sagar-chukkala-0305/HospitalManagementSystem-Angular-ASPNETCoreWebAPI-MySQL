@@ -1,3 +1,4 @@
+
 CREATE TABLE IF NOT EXISTS patients (
     patient_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     portal_id BIGINT UNSIGNED NOT NULL,
@@ -29,6 +30,7 @@ CREATE TABLE IF NOT EXISTS patients (
     KEY ix_patients_portal (portal_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+
 CREATE TABLE IF NOT EXISTS providers (
     provider_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     portal_id BIGINT UNSIGNED NOT NULL,
@@ -47,6 +49,7 @@ CREATE TABLE IF NOT EXISTS providers (
     KEY ix_providers_portal (portal_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+
 CREATE TABLE IF NOT EXISTS appointments (
     appointment_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     portal_id BIGINT UNSIGNED NOT NULL,
@@ -63,10 +66,9 @@ CREATE TABLE IF NOT EXISTS appointments (
     PRIMARY KEY (appointment_id),
     KEY ix_appointments_facility_date (facility_id, appointment_date),
     KEY ix_appointments_patient (patient_id, appointment_date),
-    KEY ix_appointments_provider (provider_id, appointment_date),
-    CONSTRAINT fk_appointments_patient FOREIGN KEY (patient_id) REFERENCES patients (patient_id),
-    CONSTRAINT fk_appointments_provider FOREIGN KEY (provider_id) REFERENCES providers (provider_id)
+    KEY ix_appointments_provider (provider_id, appointment_date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 
 CREATE TABLE IF NOT EXISTS medications (
     medication_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -84,10 +86,9 @@ CREATE TABLE IF NOT EXISTS medications (
     status VARCHAR(40) NOT NULL DEFAULT 'Active',
     created_on DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (medication_id),
-    KEY ix_medications_patient (patient_id, status),
-    CONSTRAINT fk_medications_patient FOREIGN KEY (patient_id) REFERENCES patients (patient_id),
-    CONSTRAINT fk_medications_provider FOREIGN KEY (provider_id) REFERENCES providers (provider_id)
+    KEY ix_medications_patient (patient_id, status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 
 CREATE TABLE IF NOT EXISTS encounters (
     encounter_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -104,11 +105,9 @@ CREATE TABLE IF NOT EXISTS encounters (
     created_on DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_on DATETIME NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (encounter_id),
-    KEY ix_encounters_patient_date (patient_id, encounter_date),
-    CONSTRAINT fk_encounters_patient FOREIGN KEY (patient_id) REFERENCES patients (patient_id),
-    CONSTRAINT fk_encounters_provider FOREIGN KEY (provider_id) REFERENCES providers (provider_id),
-    CONSTRAINT fk_encounters_appointment FOREIGN KEY (appointment_id) REFERENCES appointments (appointment_id)
+    KEY ix_encounters_patient_date (patient_id, encounter_date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 
 CREATE TABLE IF NOT EXISTS labs (
     lab_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -131,11 +130,9 @@ CREATE TABLE IF NOT EXISTS labs (
     KEY ix_labs_portal_facility_order (portal_id, facility_id, order_date),
     KEY ix_labs_appointment (appointment_id),
     KEY ix_labs_provider (provider_id),
-    KEY ix_labs_patient_date (patient_id, order_date),
-    CONSTRAINT fk_labs_patient FOREIGN KEY (patient_id) REFERENCES patients (patient_id),
-    CONSTRAINT fk_labs_provider_ref FOREIGN KEY (provider_id) REFERENCES providers (provider_id),
-    CONSTRAINT fk_labs_appointment FOREIGN KEY (appointment_id) REFERENCES appointments (appointment_id)
+    KEY ix_labs_patient_date (patient_id, order_date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 
 CREATE TABLE IF NOT EXISTS bills (
     bill_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -156,7 +153,42 @@ CREATE TABLE IF NOT EXISTS bills (
     UNIQUE KEY uq_bills_number (bill_number),
     KEY ix_bills_portal_facility_date (portal_id, facility_id, bill_date),
     KEY ix_bills_facility_date (facility_id, bill_date),
-    KEY ix_bills_patient_date (patient_id, bill_date),
-    CONSTRAINT fk_bills_patient FOREIGN KEY (patient_id) REFERENCES patients (patient_id),
-    CONSTRAINT fk_bills_encounter FOREIGN KEY (encounter_id) REFERENCES encounters (encounter_id)
+    KEY ix_bills_patient_date (patient_id, bill_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+CREATE TABLE IF NOT EXISTS pharmacy_requests (
+    request_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    portal_id BIGINT UNSIGNED NOT NULL,
+    facility_id BIGINT UNSIGNED NOT NULL,
+    patient_id BIGINT UNSIGNED NOT NULL,
+    provider_id BIGINT UNSIGNED NULL,
+    medication_name VARCHAR(180) NOT NULL,
+    details TEXT NULL,
+    status ENUM('Requested', 'Approved', 'Rejected', 'Completed') NOT NULL DEFAULT 'Requested',
+    requested_by_user_id BIGINT UNSIGNED NOT NULL,
+    processed_by_user_id BIGINT UNSIGNED NULL,
+    created_on DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    processed_on DATETIME NULL,
+    PRIMARY KEY (request_id),
+    KEY ix_pharmacy_requests_queue (portal_id, facility_id, status, created_on),
+    KEY ix_pharmacy_requests_patient (patient_id, created_on)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+CREATE TABLE IF NOT EXISTS laboratory_requests (
+    request_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    portal_id BIGINT UNSIGNED NOT NULL,
+    facility_id BIGINT UNSIGNED NOT NULL,
+    patient_id BIGINT UNSIGNED NOT NULL,
+    provider_id BIGINT UNSIGNED NULL,
+    test_name VARCHAR(200) NOT NULL,
+    details TEXT NULL,
+    status ENUM('Requested', 'Approved', 'Rejected', 'Completed') NOT NULL DEFAULT 'Requested',
+    requested_by_user_id BIGINT UNSIGNED NOT NULL,
+    processed_by_user_id BIGINT UNSIGNED NULL,
+    created_on DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    processed_on DATETIME NULL,
+    PRIMARY KEY (request_id),
+    KEY ix_laboratory_requests_queue (portal_id, facility_id, status, created_on)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

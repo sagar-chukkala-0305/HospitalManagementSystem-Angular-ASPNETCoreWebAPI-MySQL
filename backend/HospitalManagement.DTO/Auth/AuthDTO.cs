@@ -19,6 +19,7 @@ public class LoginResponseDTO
     public string FirstName { get; set; } = string.Empty;
     public string LastName { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
+    public long? PortalId { get; set; }
     public List<PortalDTO> Portals { get; set; } = new();
     public string SelectedPortal { get; set; } = string.Empty;
     public DateTimeOffset Expiration { get; set; }
@@ -55,6 +56,8 @@ public class UserSummaryDTO
     public string FirstName { get; set; } = string.Empty;
     public string LastName { get; set; } = string.Empty;
     public string Phone { get; set; } = string.Empty;
+    public long? PortalId { get; set; }
+    public string? PortalName { get; set; }
     public bool IsActive { get; set; }
     public bool IsLocked { get; set; }
 }
@@ -78,6 +81,9 @@ public class CreateUserRequestDTO
 
     [StringLength(30)]
     public string? Phone { get; set; }
+
+    [Required, Range(0, int.MaxValue)]
+    public int? PortalId { get; set; }
 }
 
 public class UpdateUserRequestDTO
@@ -97,8 +103,14 @@ public class UpdateUserRequestDTO
     [StringLength(30)]
     public string? Phone { get; set; }
 
+    [Required, Range(0, int.MaxValue)]
+    public int? PortalId { get; set; }
+
     public bool IsActive { get; set; }
     public bool IsLocked { get; set; }
+
+    [MinLength(8), StringLength(72)]
+    public string? Password { get; set; }
 }
 
 public class CreateFacilityRequestDTO

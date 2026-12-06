@@ -3,6 +3,7 @@ import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http'
 import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin, Observable } from 'rxjs';
+import { AuthService } from '../../core/services/auth.service';
 
 interface BillRecord {
   billId: number;
@@ -84,6 +85,10 @@ export class BillingComponent implements OnInit {
 
   readonly billingForm: FormGroup;
 
+  get canCreate(): boolean { return this.authService.hasPermission('bills', 'create', this.portalId); }
+  get canUpdate(): boolean { return this.authService.hasPermission('bills', 'update', this.portalId); }
+  get canDelete(): boolean { return this.authService.hasPermission('bills', 'delete', this.portalId); }
+
   private get portalId(): number {
     return Number(localStorage.getItem('portalId'));
   }
@@ -95,7 +100,8 @@ export class BillingComponent implements OnInit {
   constructor(
     private readonly http: HttpClient,
     private readonly changeDetector: ChangeDetectorRef,
-    private readonly formBuilder: FormBuilder
+    private readonly formBuilder: FormBuilder,
+    private readonly authService: AuthService
   ) {
     this.billingForm = this.formBuilder.group({
       patientId: [null, Validators.required],

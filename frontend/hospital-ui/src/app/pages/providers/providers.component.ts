@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AuthService } from '../../core/services/auth.service';
 
 interface ProviderRecord {
   providerId: number;
@@ -63,6 +64,10 @@ export class ProvidersComponent implements OnInit {
 
   readonly providerForm: FormGroup;
 
+  get canCreate(): boolean { return this.authService.hasPermission('providers', 'create', this.portalId); }
+  get canUpdate(): boolean { return this.authService.hasPermission('providers', 'update', this.portalId); }
+  get canDelete(): boolean { return this.authService.hasPermission('providers', 'delete', this.portalId); }
+
   private get portalId(): number {
     return Number(localStorage.getItem('portalId'));
   }
@@ -74,7 +79,8 @@ export class ProvidersComponent implements OnInit {
   constructor(
     private readonly http: HttpClient,
     private readonly changeDetector: ChangeDetectorRef,
-    private readonly formBuilder: FormBuilder
+    private readonly formBuilder: FormBuilder,
+    private readonly authService: AuthService
   ) {
     this.providerForm = this.formBuilder.group({
       firstName: ['', [Validators.required, Validators.maxLength(100)]],

@@ -14,6 +14,11 @@ public sealed class PatientService : IPatientService
         _patientRepository = patientRepository;
     }
 
+    public Task<IReadOnlyList<PatientAccountOptionDTO>> GetPatientAccountOptionsAsync(
+        long portalId,
+        CancellationToken cancellationToken)
+        => _patientRepository.GetPatientAccountOptionsAsync(portalId, cancellationToken);
+
     public Task<ApiResponse<PatientDTO>> CreatePatientAsync(
         PatientDTO patient,
         CancellationToken cancellationToken)

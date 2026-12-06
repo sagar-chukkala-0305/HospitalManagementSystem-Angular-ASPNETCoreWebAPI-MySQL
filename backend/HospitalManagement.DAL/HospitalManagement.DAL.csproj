@@ -16,6 +16,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Database\AdminAuthorizationSeed.sql" />
     <EmbeddedResource Include="Database\PortalSchema.sql" />
+    <EmbeddedResource Include="Database\WorkQueueSchema.sql" />
   </ItemGroup>
 
 </Project>

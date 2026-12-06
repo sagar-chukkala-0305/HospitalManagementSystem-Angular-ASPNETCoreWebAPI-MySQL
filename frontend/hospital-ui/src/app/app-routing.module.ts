@@ -13,6 +13,8 @@ import { MedicationsComponent } from './pages/medications/medications.component'
 import { LaboratoryComponent } from './pages/laboratory/laboratory.component';
 import { BillingComponent } from './pages/billing/billing.component';
 import { ResourcePageComponent } from './pages/resource-page/resource-page.component';
+import { AdminResourcePageComponent } from './pages/resource-page/admin-resource-page.component';
+import { WorkQueueComponent } from './pages/work-queue/work-queue.component';
 import { AuthGuard } from './core/auth.guard';
 
 const routes: Routes = [
@@ -46,26 +48,45 @@ const routes: Routes = [
       { path: 'labs', component: LaboratoryComponent },
       { path: 'bills', component: BillingComponent },
       {
+        path: 'pharmacy',
+        component: WorkQueueComponent,
+        data: { queue: 'pharmacy' }
+      },
+      {
+        path: 'labqueue',
+        component: WorkQueueComponent,
+        data: { queue: 'laboratory' }
+      },
+      {
         path: 'users',
-        component: ResourcePageComponent,
+        component: AdminResourcePageComponent,
         data: { title: 'Users', endpoint: 'central/users', resource: 'users' }
       },
       {
         path: 'facilities',
-        component: ResourcePageComponent,
+        component: AdminResourcePageComponent,
         data: { title: 'Facilities', endpoint: 'central/facilities', resource: 'facilities' }
       },
       {
         path: 'portals',
-        component: ResourcePageComponent,
+        component: AdminResourcePageComponent,
         data: { title: 'Portals', endpoint: 'central/portals', resource: 'portals' }
       },
-      ...['userfacilities', 'specialties', 'userspecialties', 'roles', 'userroles',
-        'sessions', 'userlogintracking', 'authentication', 'authorization'].map(resource => ({
+      ...['userfacilities', 'specialties', 'userspecialties', 'roles', 'userroles', 'patientaccounts'].map(resource => ({
+        path: resource,
+        component: AdminResourcePageComponent,
+        data: { title: titleFromResource(resource), endpoint: `central/${resource}`, resource }
+      })),
+      ...['sessions', 'userlogintracking', 'authentication'].map(resource => ({
           path: resource,
           component: ResourcePageComponent,
           data: { title: titleFromResource(resource), endpoint: `central/${resource}`, resource }
-        }))
+        })),
+      {
+        path: 'authorization',
+        component: AdminResourcePageComponent,
+        data: { title: 'Authorization', endpoint: 'central/authorization', resource: 'authorization' }
+      }
     ]
   },
   { path: '**', redirectTo: '/login' }
@@ -76,6 +97,7 @@ function titleFromResource(resource: string): string {
     userfacilities: 'User Facilities',
     userspecialties: 'User Specialties',
     userroles: 'User Roles',
+    patientaccounts: 'Patient Accounts',
     userlogintracking: 'User Login Tracking'
   };
   if (labels[resource]) return labels[resource];

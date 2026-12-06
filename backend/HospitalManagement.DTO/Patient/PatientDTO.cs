@@ -31,10 +31,20 @@ public class PatientDTO
     public DateTime? UpdatedOn { get; set; }
 }
 
+public sealed class PatientAccountOptionDTO
+{
+    public long PatientId { get; set; }
+    public long FacilityId { get; set; }
+    public string MedicalRecordNumber { get; set; } = string.Empty;
+    public string PatientName { get; set; } = string.Empty;
+    public string Label => $"{PatientName} — MRN {MedicalRecordNumber} (Facility #{FacilityId})";
+}
+
 public class PatientListRequestDTO
 {
     public long PortalId { get; set; }
     public long FacilityId { get; set; }
+    public long? PatientId { get; set; }
     public int PageNumber { get; set; } = 1;
     public int PageSize { get; set; } = 10;
     public string SearchTerm { get; set; } = string.Empty;

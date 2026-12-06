@@ -106,11 +106,12 @@ public sealed class PortalRepository : IPortalRepository
             UPDATE portals
             SET portal_name = @portalName,
                 portal_alias = @portalAlias,
-                database_name = @databaseName,
                 is_active = @isActive
             WHERE portal_id = @portalId;
             """;
-        AddParameters(command, request);
+        command.Parameters.AddWithValue("@portalName", request.PortalName.Trim());
+        command.Parameters.AddWithValue("@portalAlias", request.PortalAlias.Trim());
+        command.Parameters.AddWithValue("@isActive", request.IsActive);
         command.Parameters.AddWithValue("@portalId", portalId);
         var updated = await command.ExecuteNonQueryAsync(cancellationToken);
         if (updated > 0)

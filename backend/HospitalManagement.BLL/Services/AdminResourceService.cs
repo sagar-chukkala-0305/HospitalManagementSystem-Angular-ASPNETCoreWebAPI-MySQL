@@ -16,8 +16,9 @@ public sealed class AdminResourceService : IAdminResourceService
     public Task<IReadOnlyList<AdminRecordDTO>> GetAllAsync(
         string resource,
         string? searchTerm,
+        long? portalId,
         CancellationToken cancellationToken)
-        => _repository.GetAllAsync(resource, searchTerm, cancellationToken);
+        => _repository.GetAllAsync(resource, searchTerm, portalId, cancellationToken);
 
     public Task<AdminRecordDTO?> GetByIdAsync(
         string resource,

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("HospitalManagement.DTO")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a5858e4d222839d69932c44632611307ab16fbbe")]
 [assembly: System.Reflection.AssemblyProductAttribute("HospitalManagement.DTO")]
 [assembly: System.Reflection.AssemblyTitleAttribute("HospitalManagement.DTO")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

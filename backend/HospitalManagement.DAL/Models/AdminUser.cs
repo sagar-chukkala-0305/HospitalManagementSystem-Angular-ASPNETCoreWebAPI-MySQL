@@ -9,6 +9,7 @@ public sealed class AdminUser
     public string FirstName { get; init; } = string.Empty;
     public string LastName { get; init; } = string.Empty;
     public string Phone { get; init; } = string.Empty;
+    public long? PortalId { get; init; }
     public bool IsActive { get; init; }
     public bool IsLocked { get; init; }
 }

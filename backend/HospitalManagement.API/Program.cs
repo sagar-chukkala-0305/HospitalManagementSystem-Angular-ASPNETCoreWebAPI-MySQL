@@ -111,6 +111,8 @@ builder.Services.AddScoped<IPortalService, PortalService>();
 builder.Services.AddScoped<IPortalRepository, PortalRepository>();
 builder.Services.AddScoped<IAdminResourceService, AdminResourceService>();
 builder.Services.AddScoped<IAdminResourceRepository, AdminResourceRepository>();
+builder.Services.AddScoped<IWorkRequestService, WorkRequestService>();
+builder.Services.AddScoped<IWorkRequestRepository, WorkRequestRepository>();
 builder.Services.AddScoped<IPortalResourceService, PortalResourceService>();
 builder.Services.AddScoped<IPortalResourceRepository, PortalResourceRepository>();
 
@@ -144,13 +146,13 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 var portalDatabase = new AdminDbContext(connectionString);
+await portalDatabase.EnsureAdminSchemaUpdatesAsync(CancellationToken.None);
 await portalDatabase.EnsurePortalSchemaUpdatesAsync(CancellationToken.None);
+var authorizationInitializer = new AdminAuthorizationInitializer(portalDatabase);
+await authorizationInitializer.EnsureSeededAsync(CancellationToken.None);
 
 if (app.Environment.IsDevelopment())
 {
-    var authorizationInitializer = new AdminAuthorizationInitializer(portalDatabase);
-    await authorizationInitializer.EnsureSeededAsync(CancellationToken.None);
-
     if (builder.Configuration.GetValue<bool>("DemoData:Enabled"))
     {
         var demoDataSeeder = new DevelopmentPortalDemoSeeder(

@@ -27,6 +27,8 @@ public class PatientsController : AdministrationControllerBase
         [FromBody] PatientDTO patient,
         CancellationToken cancellationToken)
     {
+        if (IsPatientRole)
+            return Forbid();
         if (!HasPermission("patients", "create", patient.PortalId)
             || !await HasFacilityAccessAsync(patient.PortalId, patient.FacilityId, cancellationToken))
             return Forbid();
@@ -45,6 +47,10 @@ public class PatientsController : AdministrationControllerBase
         [FromQuery] long facilityId,
         CancellationToken cancellationToken)
     {
+        if (IsPatientRole
+            && (!await IsPatientAccountCurrentAsync(portalId, facilityId, id, cancellationToken)
+                || GetPatientAccount(portalId)?.PatientId != id))
+            return Forbid();
         if (!HasPermission("patients", "view", portalId)
             || !await HasFacilityAccessAsync(portalId, facilityId, cancellationToken))
             return Forbid();
@@ -62,6 +68,8 @@ public class PatientsController : AdministrationControllerBase
         [FromBody] PatientDTO patient,
         CancellationToken cancellationToken)
     {
+        if (IsPatientRole)
+            return Forbid();
         if (!HasPermission("patients", "update", patient.PortalId)
             || !await HasFacilityAccessAsync(patient.PortalId, patient.FacilityId, cancellationToken))
             return Forbid();
@@ -84,6 +92,8 @@ public class PatientsController : AdministrationControllerBase
         [FromQuery] long facilityId,
         CancellationToken cancellationToken)
     {
+        if (IsPatientRole)
+            return Forbid();
         if (!HasPermission("patients", "delete", portalId)
             || !await HasFacilityAccessAsync(portalId, facilityId, cancellationToken))
             return Forbid();
@@ -100,6 +110,19 @@ public class PatientsController : AdministrationControllerBase
         [FromBody] PatientListRequestDTO request,
         CancellationToken cancellationToken)
     {
+        if (IsPatientRole)
+        {
+            var mapping = GetPatientAccount(request.PortalId);
+            if (!mapping.HasValue
+                || mapping.Value.FacilityId != request.FacilityId
+                || !await IsPatientAccountCurrentAsync(
+                    request.PortalId,
+                    request.FacilityId,
+                    mapping.Value.PatientId,
+                    cancellationToken))
+                return Forbid();
+            request.PatientId = mapping.Value.PatientId;
+        }
         if (!HasPermission("patients", "view", request.PortalId)
             || !await HasFacilityAccessAsync(request.PortalId, request.FacilityId, cancellationToken))
             return Forbid();
@@ -123,5 +146,19 @@ public class PatientsController : AdministrationControllerBase
             userId,
             new SelectFacilityRequestDTO { PortalId = portalId, FacilityId = facilityId },
             cancellationToken);
+    }
+
+    private async Task<bool> IsPatientAccountCurrentAsync(
+        long portalId,
+        long facilityId,
+        long patientId,
+        CancellationToken cancellationToken)
+    {
+        if (CurrentUserId is not long userId) return false;
+        var mappings = await _userService.GetPatientAccountMappingsAsync(userId, cancellationToken);
+        return mappings.Any(mapping =>
+            mapping.PortalId == portalId
+            && mapping.FacilityId == facilityId
+            && mapping.PatientId == patientId);
     }
 }

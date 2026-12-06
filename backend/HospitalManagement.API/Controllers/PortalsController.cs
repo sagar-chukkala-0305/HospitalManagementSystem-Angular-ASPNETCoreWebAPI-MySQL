@@ -21,10 +21,18 @@ public class PortalsController : AdministrationControllerBase
     [HttpGet]
     public async Task<IActionResult> GetPortals(
         [FromQuery] string? searchTerm,
+        [FromQuery] bool forAdministration,
         CancellationToken cancellationToken)
-        => HasPermission("portals", "view")
+    {
+        var canViewAllPortals = HasPermission("portals", "view")
+            || (forAdministration
+                && (HasPermission("facilities", "view")
+                    || HasPermission("userfacilities", "view")
+                    || HasPermission("userroles", "view")));
+        return canViewAllPortals
             ? Ok(await _portalService.GetPortalsAsync(searchTerm, cancellationToken))
             : Forbid();
+    }
 
     [HttpGet("{id:long}")]
     public async Task<IActionResult> GetPortalById(long id, CancellationToken cancellationToken)

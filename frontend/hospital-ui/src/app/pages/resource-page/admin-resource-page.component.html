@@ -1,0 +1,210 @@
+<section class="resource-page">
+  <div class="resource-heading">
+    <div>
+      <p class="resource-eyebrow">ADMINISTRATION</p>
+      <h1>{{ title }}</h1>
+      <p class="resource-description">Manage {{ title.toLowerCase() }} and review saved records.</p>
+    </div>
+    <div class="resource-actions">
+      <label class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.8"></circle>
+          <path d="m16 16 4.5 4.5"></path>
+        </svg>
+        <input
+          type="search"
+          [attr.aria-label]="'Search ' + title"
+          [placeholder]="'Search ' + title.toLowerCase()"
+          [value]="searchTerm"
+          (input)="onSearchInput($event)"
+          (keydown.enter)="search()">
+      </label>
+      <button class="primary-button search-button" type="button" (click)="search()">Search</button>
+      <button class="secondary-button" type="button" [disabled]="loading" (click)="load()">
+        <span aria-hidden="true">↻</span> Refresh
+      </button>
+      <button *ngIf="canCreate" class="primary-button" type="button" (click)="openCreate()">
+        <span aria-hidden="true">＋</span> Add {{ singularTitle }}
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="message" class="success-message" role="status" aria-live="polite">
+    {{ message }}
+    <button type="button" aria-label="Dismiss message" (click)="message = ''">×</button>
+  </div>
+
+  <div class="loading-panel" *ngIf="loading" role="status" aria-live="polite">
+    <span class="loading-indicator"></span>
+    <span>Loading {{ title.toLowerCase() }}...</span>
+  </div>
+
+  <div class="error-panel" *ngIf="error" role="alert">
+    <div>
+      <strong>Could not load {{ title.toLowerCase() }}</strong>
+      <p>{{ error }}</p>
+    </div>
+    <button type="button" (click)="load()">Try again</button>
+  </div>
+
+  <div class="records-panel" *ngIf="!loading && !error">
+    <div class="records-toolbar">
+      <div>
+        <strong>{{ title }} records</strong>
+        <span class="record-count">{{ rows.length }} {{ rows.length === 1 ? 'record' : 'records' }}</span>
+      </div>
+      <span class="facility-scope"><span></span> Administration</span>
+    </div>
+
+    <div class="table-scroll" *ngIf="rows.length; else emptyState">
+      <table>
+        <thead>
+          <tr>
+            <th *ngFor="let column of columns">{{ columnLabel(column) }}</th>
+            <th class="actions-heading">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of rows">
+            <td *ngFor="let column of columns" [title]="format(recordValue(row, column))">
+              {{ displayCell(row, column) }}
+            </td>
+            <td class="row-actions">
+              <button type="button" class="text-action" (click)="openView(row)">View</button>
+              <button *ngIf="canUpdate()" type="button" class="text-action" (click)="openEdit(row)">Edit</button>
+              <button *ngIf="canDelete()" type="button" class="text-action danger-action" (click)="openDelete(row)">
+                Delete
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ng-template #emptyState>
+      <div class="empty-state">
+        <span class="empty-icon" aria-hidden="true">—</span>
+        <strong>No {{ title.toLowerCase() }} found</strong>
+        <p>{{ searchTerm ? 'Try another search term.' : 'Add a record to get started.' }}</p>
+      </div>
+    </ng-template>
+  </div>
+</section>
+
+<div
+  *ngIf="modalMode"
+  class="modal-backdrop"
+  (click)="onBackdropClick($event)">
+  <section class="modal-card" [class.confirm-dialog]="modalMode === 'delete'" role="dialog" aria-modal="true"
+    [attr.aria-label]="modalTitle">
+    <header class="modal-header">
+      <div>
+        <p class="resource-eyebrow">{{ modalMode === 'view' ? 'RECORD DETAILS' : 'ADMINISTRATION' }}</p>
+        <h2>{{ modalTitle }}</h2>
+      </div>
+      <button class="close-button" type="button" aria-label="Close dialog" [disabled]="saving" (click)="closeModal()">×</button>
+    </header>
+
+    <div class="modal-loading" *ngIf="modalLoading" role="status">
+      <span class="loading-indicator"></span> Loading record...
+    </div>
+
+    <div class="modal-error" *ngIf="modalError" role="alert">{{ modalError }}</div>
+
+    <ng-container *ngIf="!modalLoading && !modalError">
+      <div class="modal-body" *ngIf="modalMode === 'view' && selectedRecord">
+        <h3>{{ title }} information</h3>
+        <dl class="details-grid">
+          <div *ngFor="let column of columns">
+            <dt>{{ columnLabel(column) }}</dt>
+            <dd>{{ format(recordValue(selectedRecord, column)) }}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <form class="modal-body edit-form" *ngIf="modalMode === 'create' || modalMode === 'edit'" (ngSubmit)="save()">
+        <h3>{{ title }} information</h3>
+        <div class="form-grid">
+          <label *ngFor="let field of visibleFields" [class.checkbox-field]="isCheckbox(field)">
+            <span *ngIf="!isCheckbox(field)">{{ field.label }} <b *ngIf="field.required">*</b></span>
+            <select
+              *ngIf="field.type === 'select'; else textInput"
+              [attr.aria-label]="field.label"
+              [required]="!!field.required"
+              [disabled]="(field.key === 'facilityId'
+                && (!activePortalId || facilityOptionsLoading || resource === 'patientaccounts'))
+                || (field.key === 'patientId' && !lookupOptionsLoaded['patients'])"
+              [ngModel]="form[field.key]"
+              (ngModelChange)="onSelectChange(field, $event)"
+              [ngModelOptions]="{ standalone: true }">
+              <option [ngValue]="''">
+                {{
+                  field.key === 'facilityId'
+                    ? resource === 'patientaccounts'
+                      ? 'Set automatically from selected patient'
+                      : !activePortalId
+                      ? 'Select a portal first'
+                      : facilityOptionsLoading
+                        ? 'Loading facilities...'
+                        : lookupOptionsLoaded['facilities'] && optionsFor(field).length === 0
+                          ? 'No facilities found for this portal'
+                          : 'Select facility'
+                    : field.key === 'patientId' && lookupOptionsLoaded['patients'] && optionsFor(field).length === 0
+                      ? 'No active patients found for this portal'
+                    : field.key === 'specialtyId' && lookupOptionsLoaded['specialties'] && optionsFor(field).length === 0
+                      ? 'No specialties found'
+                      : 'Select ' + field.label.toLowerCase()
+                }}
+              </option>
+              <option *ngFor="let option of optionsFor(field)" [ngValue]="option.value">
+                {{ option.label }}
+              </option>
+            </select>
+            <ng-template #textInput>
+              <input
+                *ngIf="isCheckbox(field); else standardInput"
+                type="checkbox"
+                [attr.aria-label]="field.label"
+                [checked]="form[field.key] === true"
+                (change)="onCheckboxChange(field, $event)">
+              <ng-template #standardInput>
+              <input
+                [type]="field.type"
+                [attr.aria-label]="field.label"
+                [attr.min]="field.type === 'number' ? '1' : null"
+                [required]="!!field.required"
+                [ngModel]="form[field.key]"
+                (ngModelChange)="form[field.key] = $event"
+                [ngModelOptions]="{ standalone: true }">
+              </ng-template>
+            </ng-template>
+            <span *ngIf="isCheckbox(field)" class="checkbox-label">{{ field.label }}</span>
+          </label>
+        </div>
+        <footer class="modal-footer">
+          <button class="secondary-button" type="button" [disabled]="saving" (click)="closeModal()">Cancel</button>
+          <button class="primary-button" type="submit" [disabled]="saving">
+            {{ saving ? 'Saving...' : modalMode === 'edit' ? 'Save changes' : 'Create ' + singularTitle }}
+          </button>
+        </footer>
+      </form>
+
+      <div class="modal-body delete-body" *ngIf="modalMode === 'delete' && selectedRecord">
+        <div class="warning-icon" aria-hidden="true">!</div>
+        <p>
+          Delete <strong>{{ format(recordValue(selectedRecord, definition.primaryKey)) }}</strong>?
+          The record will be deactivated or removed according to its lifecycle rules.
+        </p>
+        <footer class="modal-footer">
+          <button class="secondary-button" type="button" [disabled]="saving" (click)="closeModal()">Keep record</button>
+          <button class="danger-button" type="button" [disabled]="saving" (click)="confirmDelete()">
+            {{ saving ? 'Deleting...' : 'Delete record' }}
+          </button>
+        </footer>
+      </div>
+
+      <footer class="modal-footer view-footer" *ngIf="modalMode === 'view'">
+        <button class="secondary-button" type="button" (click)="closeModal()">Close</button>
+      </footer>
+    </ng-container>
+  </section>
+</div>

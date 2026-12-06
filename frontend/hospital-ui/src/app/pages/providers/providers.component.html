@@ -34,7 +34,7 @@
         </svg>
         <span>Refresh</span>
       </button>
-      <button class="add-button" type="button" (click)="openCreate()">
+      <button *ngIf="canCreate" class="add-button" type="button" (click)="openCreate()">
         <span aria-hidden="true">+</span> Add provider
       </button>
     </div>
@@ -106,11 +106,13 @@
                 [attr.aria-label]="'View provider ' + provider.providerId"
                 (click)="openView(provider)">View</button>
               <button
+                *ngIf="canUpdate"
                 type="button"
                 class="edit-action"
                 [attr.aria-label]="'Edit provider ' + provider.providerId"
                 (click)="openEdit(provider)">Edit</button>
               <button
+                *ngIf="canDelete"
                 type="button"
                 class="delete-action"
                 [disabled]="!provider.isActive"
@@ -124,7 +126,7 @@
                 <span class="empty-icon" aria-hidden="true">PR</span>
                 <strong>No providers found</strong>
                 <p>{{ searchTerm ? 'Try another search term.' : 'No providers are assigned to this facility yet.' }}</p>
-                <button type="button" (click)="openCreate()">Add the first provider</button>
+                <button *ngIf="canCreate" type="button" (click)="openCreate()">Add the first provider</button>
               </div>
             </td>
           </tr>
@@ -233,7 +235,7 @@
         </div>
         <footer class="modal-footer">
           <button class="secondary-button" type="button" (click)="closeModal()">Close</button>
-          <button class="primary-button" type="button" (click)="openEdit(provider)">Edit provider</button>
+          <button *ngIf="canUpdate" class="primary-button" type="button" (click)="openEdit(provider)">Edit provider</button>
         </footer>
       </ng-container>
 
@@ -245,7 +247,7 @@
         </div>
         <footer class="modal-footer">
           <button class="secondary-button" type="button" [disabled]="saving" (click)="closeModal()">Keep provider</button>
-          <button class="danger-button" type="button" [disabled]="saving" (click)="confirmDelete()">
+          <button *ngIf="canDelete" class="danger-button" type="button" [disabled]="saving" (click)="confirmDelete()">
             <span class="button-spinner" *ngIf="saving"></span>
             {{ saving ? 'Deleting...' : 'Delete provider' }}
           </button>

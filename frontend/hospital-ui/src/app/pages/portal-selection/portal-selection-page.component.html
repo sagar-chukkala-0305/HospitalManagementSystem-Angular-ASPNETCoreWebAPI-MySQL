@@ -1,28 +1,84 @@
-<div class="portal-container">
-  <div class="portals-grid">
-    <div *ngFor="let portal of portals" class="portal-card">
-      <div class="portal-header">
-        <i class="bi bi-building"></i>
-        <h3>{{ portal.portalName }}</h3>
-      </div>
-      <div class="portal-body">
-        <p>Status: {{ portal.isActive ? 'Active' : 'Inactive' }}</p>
-      </div>
-      <div class="portal-footer">
-        <button class="btn btn-primary" [disabled]="loading" (click)="selectPortal(portal)">
-          Select Portal
-        </button>
-      </div>
-    </div>
-  </div>
+<main class="portal-page">
+  <header class="portal-topbar">
+    <a class="portal-brand" routerLink="/portal-selection" aria-label="Hospital Management home">
+      <span class="portal-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M13 5h6v8h8v6h-8v8h-6v-8H5v-6h8V5Z" fill="currentColor"></path>
+        </svg>
+      </span>
+      <span>Hospital Management</span>
+    </a>
+    <button class="portal-signout" type="button" (click)="signOut()">Sign out</button>
+  </header>
 
-  <div *ngIf="loading" class="loading-spinner">
-    <div class="spinner-border" role="status">
-      <span class="visually-hidden">Loading...</span>
+  <section class="portal-content" aria-labelledby="portal-title">
+    <div class="portal-step">
+      <span class="step-number">01</span>
+      <span>WORKSPACE SETUP</span>
     </div>
-  </div>
+    <div class="portal-heading">
+      <h1 id="portal-title">Choose your portal</h1>
+      <p>Select the care organization you want to work in. Your facilities and records will be scoped to that portal.</p>
+    </div>
 
-  <div *ngIf="error" class="alert alert-danger">
-    {{ error }}
-  </div>
-</div>
+    <div class="portal-alert" *ngIf="error" role="alert">
+      <span class="portal-alert-icon" aria-hidden="true">!</span>
+      <span>{{ error }}</span>
+      <button *ngIf="portals.length === 0" class="retry-button" type="button" (click)="loadPortals()">Try again</button>
+    </div>
+
+    <div class="portal-loading" *ngIf="loading" role="status" aria-live="polite">
+      <span class="portal-spinner" aria-hidden="true"></span>
+      <span>Loading your portals...</span>
+    </div>
+
+    <div class="portal-empty" *ngIf="!loading && portals.length === 0">
+      <span class="empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path d="M10 40V15l14-7 14 7v25M5 40h38M19 19h10M19 25h10M19 31h10M24 8V4"></path>
+        </svg>
+      </span>
+      <h2>No portals assigned</h2>
+      <p>Your account does not currently have access to a portal. Contact your administrator for help.</p>
+    </div>
+
+    <div class="portal-grid" *ngIf="!loading && portals.length > 0">
+      <button
+        class="portal-card"
+        type="button"
+        *ngFor="let portal of portals"
+        [disabled]="!portal.isActive"
+        [attr.aria-label]="'Select ' + portal.portalName"
+        (click)="selectPortal(portal)">
+        <span class="portal-card-top">
+          <span class="portal-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M13 40V14l11-6 11 6v26M8 40h32M20 19h8M20 25h8M20 31h8M24 8V4"></path>
+            </svg>
+          </span>
+          <span class="portal-status" [class.inactive]="!portal.isActive">
+            <span></span>{{ portal.isActive ? 'Active' : 'Inactive' }}
+          </span>
+        </span>
+        <span class="portal-card-info">
+          <span class="portal-name">{{ portal.portalName }}</span>
+          <span class="portal-alias">{{ portal.portalAlias }}</span>
+        </span>
+        <span class="portal-card-action">
+          <span>{{ portal.isActive ? 'Open portal' : 'Portal unavailable' }}</span>
+          <svg *ngIf="portal.isActive" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4 10h11m-4-4 4 4-4 4"></path>
+          </svg>
+        </span>
+      </button>
+    </div>
+
+    <p class="portal-help">
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <circle cx="10" cy="10" r="7.5"></circle>
+        <path d="M10 9v4M10 6.5v.1"></path>
+      </svg>
+      You can only see portals assigned to your account.
+    </p>
+  </section>
+</main>

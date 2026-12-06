@@ -69,6 +69,7 @@ public class UserService : IUserService
         var portals = await _userRepository.GetUserPortalsAsync(user.UserId, cancellationToken);
         await _userRepository.RecordLoginAttemptAsync(
             user.UserId, username, "SUCCESS", null, cancellationToken);
+        await _userRepository.RecordAuthenticationAsync(user.UserId, cancellationToken);
         _logger.LogInformation("Login succeeded for user ID {UserId}.", user.UserId);
 
         return new LoginResponseDTO
@@ -80,12 +81,21 @@ public class UserService : IUserService
             FirstName = user.FirstName,
             LastName = user.LastName,
             Email = user.Email,
+            PortalId = user.PortalId,
             Portals = portals
         };
     }
 
     public Task<List<PortalDTO>> GetUserPortalsAsync(long userId, CancellationToken cancellationToken)
         => _userRepository.GetUserPortalsAsync(userId, cancellationToken);
+
+    public Task<List<string>> GetUserRoleNamesAsync(long userId, CancellationToken cancellationToken)
+        => _userRepository.GetUserRoleNamesAsync(userId, cancellationToken);
+
+    public Task<List<(long PortalId, long FacilityId, long PatientId)>> GetPatientAccountMappingsAsync(
+        long userId,
+        CancellationToken cancellationToken)
+        => _userRepository.GetPatientAccountMappingsAsync(userId, cancellationToken);
 
     public Task<List<string>> GetAuthorizationPermissionsAsync(
         long userId,
@@ -97,8 +107,10 @@ public class UserService : IUserService
 
     public Task<List<UserSummaryDTO>> GetUsersAsync(
         string? searchTerm,
+        long? portalId,
+        bool includeInactive,
         CancellationToken cancellationToken)
-        => _userRepository.GetUsersAsync(searchTerm, cancellationToken);
+        => _userRepository.GetUsersAsync(searchTerm, portalId, includeInactive, cancellationToken);
 
     public async Task<UserSummaryDTO> CreateUserAsync(
         CreateUserRequestDTO request,
@@ -115,6 +127,7 @@ public class UserService : IUserService
             FirstName = request.FirstName.Trim(),
             LastName = request.LastName.Trim(),
             Phone = request.Phone?.Trim() ?? string.Empty,
+            PortalId = request.PortalId,
             IsActive = true,
             IsLocked = false
         };
@@ -124,16 +137,37 @@ public class UserService : IUserService
         long userId,
         UpdateUserRequestDTO request,
         CancellationToken cancellationToken)
-        => _userRepository.UpdateUserAsync(userId, request, cancellationToken);
+    {
+        var passwordHash = string.IsNullOrWhiteSpace(request.Password)
+            ? null
+            : BcryptHasher.HashPassword(request.Password);
+        return _userRepository.UpdateUserAsync(userId, request, passwordHash, cancellationToken);
+    }
 
     public Task<bool> DeleteUserAsync(long userId, CancellationToken cancellationToken)
         => _userRepository.DeleteUserAsync(userId, cancellationToken);
+
+    public Task<bool> IsSuperAdminAsync(long userId, CancellationToken cancellationToken)
+        => _userRepository.IsSuperAdminAsync(userId, cancellationToken);
+
+    public Task<bool> HasProtectedAdminRoleAsync(long userId, CancellationToken cancellationToken)
+        => _userRepository.HasProtectedAdminRoleAsync(userId, cancellationToken);
+
+    public Task RecordAuthenticationAsync(long userId, CancellationToken cancellationToken)
+        => _userRepository.RecordAuthenticationAsync(userId, cancellationToken);
 
     public Task<bool> SelectFacilityAsync(
         long userId,
         SelectFacilityRequestDTO request,
         CancellationToken cancellationToken)
         => _userRepository.SelectFacilityAsync(userId, request, cancellationToken);
+
+    public Task<bool> UpdateSessionContextAsync(
+        long userId,
+        string tokenJti,
+        SelectFacilityRequestDTO request,
+        CancellationToken cancellationToken)
+        => _userRepository.UpdateSessionContextAsync(userId, tokenJti, request, cancellationToken);
 
     public Task<bool> IsActiveUserAsync(long userId, CancellationToken cancellationToken)
         => _userRepository.IsActiveUserAsync(userId, cancellationToken);

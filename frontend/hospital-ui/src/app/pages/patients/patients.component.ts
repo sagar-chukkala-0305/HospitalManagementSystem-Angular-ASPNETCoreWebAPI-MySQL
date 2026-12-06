@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AuthService } from '../../core/services/auth.service';
 
 interface PatientRecord {
   patientId: number;
@@ -75,6 +76,10 @@ export class PatientsComponent implements OnInit {
 
   readonly patientForm: FormGroup;
 
+  get canCreate(): boolean { return this.authService.hasPermission('patients', 'create', this.portalId); }
+  get canUpdate(): boolean { return this.authService.hasPermission('patients', 'update', this.portalId); }
+  get canDelete(): boolean { return this.authService.hasPermission('patients', 'delete', this.portalId); }
+
   private get portalId(): number {
     return Number(localStorage.getItem('portalId'));
   }
@@ -86,7 +91,8 @@ export class PatientsComponent implements OnInit {
   constructor(
     private readonly http: HttpClient,
     private readonly changeDetector: ChangeDetectorRef,
-    private readonly formBuilder: FormBuilder
+    private readonly formBuilder: FormBuilder,
+    private readonly authService: AuthService
   ) {
     this.patientForm = this.formBuilder.group({
       medicalRecordNumber: ['', [Validators.required, Validators.maxLength(50)]],

@@ -34,7 +34,7 @@
         </svg>
         <span>Refresh</span>
       </button>
-      <button class="add-button" type="button" (click)="openCreate()">
+      <button *ngIf="canCreate" class="add-button" type="button" (click)="openCreate()">
         <span aria-hidden="true">+</span> Add patient
       </button>
     </div>
@@ -92,8 +92,8 @@
             <td><span class="status-badge" [class.inactive]="!patient.isActive">{{ patient.isActive ? 'Active' : 'Inactive' }}</span></td>
             <td class="row-actions">
               <button type="button" class="view-action" [attr.aria-label]="'View ' + patient.firstName + ' ' + patient.lastName" (click)="openView(patient)">View</button>
-              <button type="button" class="edit-action" [disabled]="!patient.isActive" [attr.aria-label]="'Edit ' + patient.firstName + ' ' + patient.lastName" (click)="openEdit(patient)">Edit</button>
-              <button type="button" class="delete-action" [disabled]="!patient.isActive" [attr.aria-label]="'Delete ' + patient.firstName + ' ' + patient.lastName" (click)="openDelete(patient)">Delete</button>
+              <button *ngIf="canUpdate" type="button" class="edit-action" [disabled]="!patient.isActive" [attr.aria-label]="'Edit ' + patient.firstName + ' ' + patient.lastName" (click)="openEdit(patient)">Edit</button>
+              <button *ngIf="canDelete" type="button" class="delete-action" [disabled]="!patient.isActive" [attr.aria-label]="'Delete ' + patient.firstName + ' ' + patient.lastName" (click)="openDelete(patient)">Delete</button>
             </td>
           </tr>
           <tr *ngIf="patients.length === 0">
@@ -102,7 +102,7 @@
                 <span class="empty-icon" aria-hidden="true">PT</span>
                 <strong>No patient records found</strong>
                 <p>{{ searchTerm ? 'Try another search term.' : 'No patient records are available for this facility yet.' }}</p>
-                <button type="button" (click)="openCreate()">Add the first patient</button>
+                <button *ngIf="canCreate" type="button" (click)="openCreate()">Add the first patient</button>
               </div>
             </td>
           </tr>
@@ -294,7 +294,7 @@
         </div>
         <footer class="modal-footer">
           <button class="secondary-button" type="button" (click)="closeModal()">Close</button>
-          <button class="primary-button" type="button" [disabled]="!patient.isActive" (click)="openEdit(patient)">Edit patient</button>
+          <button *ngIf="canUpdate" class="primary-button" type="button" [disabled]="!patient.isActive" (click)="openEdit(patient)">Edit patient</button>
         </footer>
       </ng-container>
 
@@ -306,7 +306,7 @@
         </div>
         <footer class="modal-footer">
           <button class="secondary-button" type="button" [disabled]="saving" (click)="closeModal()">Cancel</button>
-          <button class="danger-button" type="button" [disabled]="saving" (click)="confirmDelete()">
+          <button *ngIf="canDelete" class="danger-button" type="button" [disabled]="saving" (click)="confirmDelete()">
             <span class="button-spinner" *ngIf="saving"></span>
             {{ saving ? 'Deactivating...' : 'Deactivate patient' }}
           </button>

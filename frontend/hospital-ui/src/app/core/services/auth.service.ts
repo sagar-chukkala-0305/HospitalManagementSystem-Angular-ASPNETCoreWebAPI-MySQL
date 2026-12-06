@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { BehaviorSubject, Observable, tap } from 'rxjs';
 import { Router } from '@angular/router';
 
@@ -69,6 +69,7 @@ export class AuthService {
             email: response.email
           }));
           localStorage.removeItem('portalId');
+          localStorage.removeItem('portalName');
           localStorage.removeItem('facilityId');
           this.currentUserSubject.next({
             userId: response.userId,
@@ -91,7 +92,8 @@ export class AuthService {
   }
 
   getFacilities(portalId: number): Observable<Facility[]> {
-    return this.http.get<Facility[]>(`${API_ROOT}/facilities?portalId=${portalId}`, {
+    const params = new HttpParams().set('portalId', portalId);
+    return this.http.get<Facility[]>(`${API_ROOT}/facilities`, { params,
       headers: this.authorizationHeaders()
     });
   }
@@ -101,6 +103,7 @@ export class AuthService {
       localStorage.removeItem('token');
       localStorage.removeItem('userId');
       localStorage.removeItem('portalId');
+      localStorage.removeItem('portalName');
       localStorage.removeItem('facilityId');
       localStorage.removeItem('currentUser');
       this.currentUserSubject.next(null);
@@ -153,8 +156,9 @@ export class AuthService {
     }).pipe(tap(() => localStorage.setItem('facilityId', facilityId.toString())));
   }
 
-  selectPortal(portalId: number): void {
+  selectPortal(portalId: number, portalName?: string): void {
     localStorage.setItem('portalId', portalId.toString());
+    if (portalName) localStorage.setItem('portalName', portalName);
     localStorage.removeItem('facilityId');
   }
 
