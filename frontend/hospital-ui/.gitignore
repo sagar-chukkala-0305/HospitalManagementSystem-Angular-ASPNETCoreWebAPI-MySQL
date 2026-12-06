@@ -1,0 +1,14 @@
+# Dependencies (installed by Netlify / npm ci on each build)
+node_modules/
+
+# Build output and Angular cache
+dist/
+out-tsc/
+.angular/
+
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

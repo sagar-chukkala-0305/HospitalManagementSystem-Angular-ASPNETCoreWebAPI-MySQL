@@ -1,0 +1,10 @@
+[build]
+  command = "npm run build"
+  # Angular's application builder writes the browser bundle to a "browser" subfolder
+  publish = "dist/hospital-ui/browser"
+
+# Single-page app: let Angular's router handle deep links such as /login or /dashboard
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
