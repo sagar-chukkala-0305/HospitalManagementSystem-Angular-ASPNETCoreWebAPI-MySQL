@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+pnpm-lock.yaml
+yarn-lock.yaml
+
+# Build outputs
+dist/
+out-tsc/
+
+# Angular Angular cache
+.angular/
+
+# Docker
+.dockerignore
+
+# .NET
+*.dll
+*.pdb
+*.exe
+*.runtimeconfig.json
+*.deps.json
+*.json.user
+!*.a
+!*.sh
+
+# Specific to this project
+backend/HospitalManagement.API/bin/
+backend/HospitalManagement.API/obj/
+backend/HospitalManagement.BLL/bin/
+backend/HospitalManagement.BLL/obj/
+backend/HospitalManagement.DAL/bin/
+backend/HospitalManagement.DAL/obj/
+backend/HospitalManagement.DTO/bin/
+backend/HospitalManagement.DTO/obj/
+
+# Visual Studio
+.vscode/
+*.suo
+*.user
+*.sln
+*.useross
+
+# IDE
+.idea/
+*.swp
+*.swo
+*~
+
+# Local files
