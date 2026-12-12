@@ -3,8 +3,8 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { BehaviorSubject, Observable, tap } from 'rxjs';
 import { Router } from '@angular/router';
 
-const API_URL = 'http://localhost:5080/api/auth';
-const API_ROOT = 'http://localhost:5080/api';
+const API_URL = 'http://localhost:5000/api/auth';
+const API_ROOT = 'http://localhost:5000/api';
 
 export interface LoginRequest {
   username: string;

@@ -66,6 +66,7 @@ public class AppointmentListRequestDTO
 {
     public long PortalId { get; set; }
     public long FacilityId { get; set; }
+    public DateTime? AppointmentDate { get; set; }
     public int PageNumber { get; set; } = 1;
     public int PageSize { get; set; } = 20;
     public string SearchTerm { get; set; } = string.Empty;

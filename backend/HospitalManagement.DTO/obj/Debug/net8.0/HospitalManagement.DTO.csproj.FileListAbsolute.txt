@@ -12,3 +12,12 @@ D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManag
 D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DTO\obj\Debug\net8.0\ref\HospitalManagement.DTO.dll
 D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DTO\obj\Debug\net8.0\Hospital.BAB07F19.Up2Date
 D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DTO\obj\Debug\net8.0\HospitalManagement.DTO.sourcelink.json
+C:\Users\aryab\AppData\Local\Temp\hms-ai-validation\HospitalManagement.DTO.deps.json
+C:\Users\aryab\AppData\Local\Temp\hms-ai-validation\HospitalManagement.DTO.dll
+C:\Users\aryab\AppData\Local\Temp\hms-ai-validation\HospitalManagement.DTO.pdb
+C:\Users\aryab\AppData\Local\Temp\hms-ai-validation-2\HospitalManagement.DTO.deps.json
+C:\Users\aryab\AppData\Local\Temp\hms-ai-validation-2\HospitalManagement.DTO.dll
+C:\Users\aryab\AppData\Local\Temp\hms-ai-validation-2\HospitalManagement.DTO.pdb
+C:\Users\aryab\AppData\Local\Temp\hms-ai-validation-3\HospitalManagement.DTO.deps.json
+C:\Users\aryab\AppData\Local\Temp\hms-ai-validation-3\HospitalManagement.DTO.dll
+C:\Users\aryab\AppData\Local\Temp\hms-ai-validation-3\HospitalManagement.DTO.pdb

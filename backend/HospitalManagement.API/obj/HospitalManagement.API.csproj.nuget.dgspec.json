@@ -60,9 +60,17 @@
               "target": "Package",
               "version": "[8.0.11, )"
             },
+            "ModelContextProtocol.AspNetCore": {
+              "target": "Package",
+              "version": "[2.4.1, )"
+            },
             "MySql.Data": {
               "target": "Package",
               "version": "[8.0.33, )"
+            },
+            "PdfPig": {
+              "target": "Package",
+              "version": "[0.1.16, )"
             },
             "Swashbuckle.AspNetCore": {
               "target": "Package",

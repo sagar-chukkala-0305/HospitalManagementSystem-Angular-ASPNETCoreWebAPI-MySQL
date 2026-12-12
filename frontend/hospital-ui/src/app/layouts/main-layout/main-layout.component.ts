@@ -406,7 +406,8 @@ export class MainLayoutComponent implements OnInit {
     {
       label: 'Overview',
       links: [
-        { label: 'Dashboard', routePath: '/dashboard', resource: 'dashboard', portalScoped: true, glyph: 'DB' }
+        { label: 'Dashboard', routePath: '/dashboard', resource: 'dashboard', portalScoped: true, glyph: 'DB' },
+        { label: 'AI Copilot', routePath: '/ai-assistant', resource: 'dashboard', portalScoped: true, glyph: 'AI' }
       ]
     },
     {

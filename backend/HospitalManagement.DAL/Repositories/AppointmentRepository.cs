@@ -34,7 +34,7 @@ public sealed class AppointmentRepository : IAppointmentRepository
             : request.SearchTerm.Trim();
         using var connection = await _database.OpenPortalConnectionAsync(
             request.PortalId, cancellationToken);
-        var filter = BuildFilter(searchTerm is not null);
+        var filter = BuildFilter(searchTerm is not null, request.AppointmentDate.HasValue);
         using var countCommand = connection.CreateCommand();
         countCommand.CommandText = """
             SELECT COUNT(*)
@@ -334,7 +334,7 @@ public sealed class AppointmentRepository : IAppointmentRepository
         return null;
     }
 
-    private static string BuildFilter(bool hasSearchTerm)
+    private static string BuildFilter(bool hasSearchTerm, bool hasAppointmentDate)
     {
         var filter = """
             WHERE a.portal_id = @portalId
@@ -354,6 +354,11 @@ public sealed class AppointmentRepository : IAppointmentRepository
                      OR a.status LIKE CONCAT('%', @searchTerm, '%'))
                 """;
         }
+        if (hasAppointmentDate)
+        {
+            filter += "\nAND a.appointment_date >= @appointmentDate"
+                + "\nAND a.appointment_date < DATE_ADD(@appointmentDate, INTERVAL 1 DAY)";
+        }
 
         return filter;
     }
@@ -365,6 +370,10 @@ public sealed class AppointmentRepository : IAppointmentRepository
     {
         command.Parameters.AddWithValue("@portalId", request.PortalId);
         command.Parameters.AddWithValue("@facilityId", request.FacilityId);
+        if (request.AppointmentDate.HasValue)
+        {
+            command.Parameters.AddWithValue("@appointmentDate", request.AppointmentDate.Value.Date);
+        }
         if (searchTerm is not null)
         {
             command.Parameters.AddWithValue("@searchTerm", searchTerm);

@@ -14,3 +14,12 @@ D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManag
 D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DAL\obj\Debug\net8.0\HospitalManagement.DAL.pdb
 D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DAL\obj\Debug\net8.0\ref\HospitalManagement.DAL.dll
 D:\HospitalManagementSystem-Angular-ASPNETCoreWebAPI-MySQL\backend\HospitalManagement.DAL\obj\Debug\net8.0\HospitalManagement.DAL.sourcelink.json
+C:\Users\aryab\AppData\Local\Temp\hms-ai-validation\HospitalManagement.DAL.deps.json
+C:\Users\aryab\AppData\Local\Temp\hms-ai-validation\HospitalManagement.DAL.dll
+C:\Users\aryab\AppData\Local\Temp\hms-ai-validation\HospitalManagement.DAL.pdb
+C:\Users\aryab\AppData\Local\Temp\hms-ai-validation-2\HospitalManagement.DAL.deps.json
+C:\Users\aryab\AppData\Local\Temp\hms-ai-validation-2\HospitalManagement.DAL.dll
+C:\Users\aryab\AppData\Local\Temp\hms-ai-validation-2\HospitalManagement.DAL.pdb
+C:\Users\aryab\AppData\Local\Temp\hms-ai-validation-3\HospitalManagement.DAL.deps.json
+C:\Users\aryab\AppData\Local\Temp\hms-ai-validation-3\HospitalManagement.DAL.dll
+C:\Users\aryab\AppData\Local\Temp\hms-ai-validation-3\HospitalManagement.DAL.pdb
