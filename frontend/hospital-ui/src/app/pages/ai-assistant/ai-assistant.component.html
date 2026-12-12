@@ -1,0 +1,199 @@
+<section class="ai-page">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">AI WORKSPACE</p>
+      <h1>Hospital AI Copilot</h1>
+      <p class="subtitle">Facility-scoped record search, chat, voice, documents, and media generation.</p>
+    </div>
+    <span class="demo-badge">FACILITY-SCOPED DATA</span>
+  </header>
+
+  <div class="privacy-notice" role="note">
+    <strong>Privacy notice:</strong> Patient, appointment, encounter, and medication searches run through your
+    authenticated backend for the selected portal/facility; results are not sent to OpenAI. General chat,
+    voice transcription, uploaded documents, and image/video prompts use external AI providers. Do not include
+    real patient details in those features. This assistant is not for diagnosis, prescribing, or clinical decisions.
+  </div>
+
+  <p class="error-message" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+
+  <div class="feature-grid">
+    <section class="card chat-card">
+      <header class="card-heading">
+        <div>
+          <h2>AI chat</h2>
+          <p>Searches your selected facility locally; general questions use OpenAI.</p>
+        </div>
+        <span class="feature-icon" aria-hidden="true">AI</span>
+      </header>
+
+      <div class="chat-messages" aria-live="polite">
+        <article class="chat-message" *ngFor="let message of messages" [class.from-user]="message.role === 'user'">
+          <span class="message-role">{{ message.role === 'user' ? 'You' : 'Copilot' }}</span>
+          <p>{{ message.content }}</p>
+          <div class="data-results" *ngIf="message.records?.length">
+            <article class="data-record" *ngFor="let record of message.records; let index = index">
+              <strong>Record {{ index + 1 }}</strong>
+              <dl>
+                <div *ngFor="let field of getRecordFields(record)">
+                  <dt>{{ field.name }}</dt>
+                  <dd>{{ field.value || '—' }}</dd>
+                </div>
+              </dl>
+            </article>
+            <small *ngIf="message.totalCount !== undefined">
+              Showing {{ message.records.length }} of {{ message.totalCount }} matching records.
+            </small>
+          </div>
+          <button
+            *ngIf="message.role === 'assistant'"
+            type="button"
+            class="text-button"
+            (click)="speak(message.content)">
+            Read aloud
+          </button>
+        </article>
+        <p class="loading-note" *ngIf="isSending">Thinking…</p>
+      </div>
+
+      <section class="action-preview" *ngIf="pendingAction" aria-live="polite">
+        <strong>Confirm database change</strong>
+        <p>{{ pendingAction.action | titlecase }} {{ pendingAction.resource }}<span *ngIf="pendingAction.recordId"> #{{ pendingAction.recordId }}</span></p>
+        <pre *ngIf="pendingAction.fields">{{ pendingAction.fields | json }}</pre>
+        <small>Preview expires {{ pendingAction.expiresAt | date:'shortTime' }}. This action is limited to the selected facility.</small>
+        <div class="chat-actions">
+          <button type="button" class="secondary-button" [disabled]="isSending" (click)="cancelPendingAction()">Cancel</button>
+          <button type="button" class="primary-button" [disabled]="isSending" (click)="confirmPendingAction()">
+            {{ isSending ? 'Saving…' : 'Confirm change' }}
+          </button>
+        </div>
+      </section>
+
+      <form class="chat-form" (ngSubmit)="sendMessage()">
+        <label class="sr-only" for="chat-message">Message</label>
+        <textarea
+          id="chat-message"
+          name="message"
+          [(ngModel)]="draft"
+          maxlength="4000"
+          rows="3"
+          placeholder='Try: How many patients? / Today’s appointments / Create appointment {"patientId":1,...}'
+          [disabled]="isSending || isTranscribing"></textarea>
+        <div class="chat-actions">
+          <button
+            type="button"
+            class="secondary-button"
+            [class.recording]="isRecording"
+            [disabled]="isTranscribing || isSending"
+            (click)="toggleRecording()">
+            {{ isRecording ? 'Stop recording' : isTranscribing ? 'Transcribing…' : 'Use voice' }}
+          </button>
+          <button type="submit" class="primary-button" [disabled]="isSending || !draft.trim()">
+            {{ isSending ? 'Sending…' : 'Send message' }}
+          </button>
+        </div>
+        <small>Voice recording is sent to OpenAI for transcription. Do not dictate real patient information.</small>
+      </form>
+      <p class="disclaimer">{{ chatNotice }} For supported writes, enter create/update/delete plus a JSON field object; the Copilot previews the change for confirmation.</p>
+    </section>
+
+    <div class="side-features">
+      <section class="card">
+        <header class="card-heading">
+          <div>
+            <h2>Image generation</h2>
+            <p>Create a fictional image with OpenAI's image model.</p>
+          </div>
+        </header>
+        <form class="compact-form" (ngSubmit)="createImage()">
+          <label for="image-prompt">Describe a fictional, non-clinical image</label>
+          <textarea
+            id="image-prompt"
+            name="imagePrompt"
+            [(ngModel)]="imagePrompt"
+            maxlength="2000"
+            rows="2"
+            placeholder="A friendly illustrated hospital welcome sign with abstract shapes"></textarea>
+          <button type="submit" class="primary-button" [disabled]="isGeneratingImage || !imagePrompt.trim()">
+            {{ isGeneratingImage ? 'Generating image…' : 'Generate image' }}
+          </button>
+        </form>
+        <img *ngIf="imageUrl" class="generated-image" [src]="imageUrl" alt="AI-generated fictional illustration">
+        <small class="disclaimer">Image generation can incur provider charges. Use fictional prompts only.</small>
+      </section>
+
+      <section class="card">
+        <header class="card-heading">
+          <div>
+            <h2>Document Q&amp;A</h2>
+            <p>Private per-user indexing in local Qdrant.</p>
+          </div>
+        </header>
+        <p class="document-help">Document Q&amp;A requires local Qdrant. It is separate from facility chat.</p>
+        <button
+          type="button"
+          class="secondary-button"
+          [disabled]="isLoadingDocuments"
+          (click)="refreshDocuments()">
+          {{ isLoadingDocuments ? 'Loading documents…' : documentsLoaded ? 'Refresh documents' : 'Load documents' }}
+        </button>
+        <p class="document-help" *ngIf="documentsLoaded && !documents.length">No documents uploaded yet.</p>
+        <label class="upload-control">
+          <span>{{ isUploading ? 'Indexing document…' : 'Upload synthetic document' }}</span>
+          <input
+            type="file"
+            accept=".pdf,.docx,.xlsx,.txt,.md,.xml,.json,.csv,.png,.jpg,.jpeg,.webp"
+            [disabled]="isUploading"
+            (change)="uploadDocument($event)">
+        </label>
+        <ul class="document-list" *ngIf="documents.length">
+          <li *ngFor="let document of documents">
+            <span>{{ document.fileName }}</span>
+            <button type="button" class="text-button danger" (click)="deleteDocument(document.documentId)">Remove</button>
+          </li>
+        </ul>
+        <form class="compact-form" (ngSubmit)="askDocuments()">
+          <label for="document-question">Ask about your uploaded documents</label>
+          <textarea
+            id="document-question"
+            name="documentQuestion"
+            [(ngModel)]="documentQuestion"
+            maxlength="2000"
+            rows="2"
+            placeholder="Ask a question based on the synthetic documents"></textarea>
+          <button type="submit" class="primary-button" [disabled]="isAskingDocuments || !documentQuestion.trim()">
+            {{ isAskingDocuments ? 'Searching…' : 'Ask documents' }}
+          </button>
+        </form>
+        <p class="answer-box" *ngIf="documentAnswer">{{ documentAnswer }}</p>
+        <p class="inline-error" *ngIf="documentError" role="alert">{{ documentError }}</p>
+      </section>
+
+      <section class="card">
+        <header class="card-heading">
+          <div>
+            <h2>Video generation</h2>
+            <p>Google Gemini Omni creates a short video from a prompt.</p>
+          </div>
+        </header>
+        <form class="compact-form" (ngSubmit)="createVideo()">
+          <label for="video-prompt">Describe a fictional, non-clinical video</label>
+          <textarea
+            id="video-prompt"
+            name="videoPrompt"
+            [(ngModel)]="videoPrompt"
+            maxlength="2000"
+            rows="3"
+            placeholder="A calm animated guide showing the hospital lobby and reception desk"></textarea>
+          <button type="submit" class="primary-button" [disabled]="isGeneratingVideo || !videoPrompt.trim()">
+            {{ isGeneratingVideo ? 'Generating video… this may take a few minutes' : 'Generate video' }}
+          </button>
+        </form>
+        <video *ngIf="videoUrl" class="generated-video" controls [src]="videoUrl">
+          Your browser does not support video playback.
+        </video>
+        <small class="disclaimer">Video generation can incur provider charges. Use fictional prompts only.</small>
+      </section>
+    </div>
+  </div>
+</section>

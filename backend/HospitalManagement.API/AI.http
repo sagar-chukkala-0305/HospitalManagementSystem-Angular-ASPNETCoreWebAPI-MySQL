@@ -1,0 +1,123 @@
+@baseUrl = http://localhost:5080
+@token = replace-with-a-valid-jwt
+
+@portalId = 1
+@facilityId = 1
+
+### Search the selected facility through the backend (never sent to OpenAI)
+POST {{baseUrl}}/api/ai/chat
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "portalId": {{portalId}},
+  "facilityId": {{facilityId}},
+  "messages": [
+    { "role": "user", "content": "How many patients?" }
+  ]
+}
+
+### Preview creating an appointment (replace IDs with authorized synthetic test records)
+POST {{baseUrl}}/api/ai/actions/preview
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "resource": "appointments",
+  "action": "create",
+  "portalId": {{portalId}},
+  "facilityId": {{facilityId}},
+  "fields": {
+    "patientId": 123,
+    "providerId": 456,
+    "appointmentDate": "2026-12-10T09:00:00",
+    "appointmentType": "Follow-up",
+    "reason": "Routine visit",
+    "status": "Scheduled",
+    "notes": ""
+  }
+}
+
+### Confirm the actionId returned by the preview within five minutes
+@actionId = replace-with-preview-action-id
+POST {{baseUrl}}/api/ai/actions/{{actionId}}/confirm
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{}
+
+### List this user's indexed demo documents
+GET {{baseUrl}}/api/ai/documents
+Authorization: Bearer {{token}}
+
+### Upload a synthetic document
+POST {{baseUrl}}/api/ai/documents
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=AiDocumentBoundary
+
+--AiDocumentBoundary
+Content-Disposition: form-data; name="file"; filename="synthetic-demo.txt"
+Content-Type: text/plain
+
+< ./synthetic-demo.txt
+--AiDocumentBoundary--
+
+### Ask a question grounded in uploaded demo documents
+POST {{baseUrl}}/api/ai/documents/ask
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "question": "What does the synthetic demo document say?"
+}
+
+### Delete an indexed demo document
+DELETE {{baseUrl}}/api/ai/documents/00000000-0000-0000-0000-000000000001
+Authorization: Bearer {{token}}
+
+### Transcribe a local audio file
+POST {{baseUrl}}/api/ai/transcribe
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=AiAudioBoundary
+
+--AiAudioBoundary
+Content-Disposition: form-data; name="file"; filename="voice-message.webm"
+Content-Type: audio/webm
+
+< ./voice-message.webm
+--AiAudioBoundary--
+
+### Generate a fictional video
+POST {{baseUrl}}/api/ai/videos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "prompt": "A calm animated guide showing a fictional hospital lobby and reception desk."
+}
+
+### Generate a fictional image
+POST {{baseUrl}}/api/ai/images
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "prompt": "A friendly illustrated hospital welcome sign with abstract shapes."
+}
+
+### Download a generated video
+GET {{baseUrl}}/api/ai/videos/00000000-0000-0000-0000-000000000001
+Authorization: Bearer {{token}}
+
+### List synthetic MCP tools
+POST {{baseUrl}}/mcp
+Authorization: Bearer {{token}}
+Accept: application/json, text/event-stream
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/list",
+  "params": {}
+}
