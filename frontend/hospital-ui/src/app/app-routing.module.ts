@@ -15,6 +15,7 @@ import { BillingComponent } from './pages/billing/billing.component';
 import { ResourcePageComponent } from './pages/resource-page/resource-page.component';
 import { AdminResourcePageComponent } from './pages/resource-page/admin-resource-page.component';
 import { WorkQueueComponent } from './pages/work-queue/work-queue.component';
+import { AiAssistantComponent } from './pages/ai-assistant/ai-assistant.component';
 import { AuthGuard } from './core/auth.guard';
 
 const routes: Routes = [
@@ -40,6 +41,7 @@ const routes: Routes = [
     data: { requiresAuthentication: true, requiresPortal: true, requiresFacility: true },
     children: [
       { path: 'dashboard', component: DashboardComponent },
+      { path: 'ai-assistant', component: AiAssistantComponent },
       { path: 'patients', component: PatientsComponent },
       { path: 'appointments', component: AppointmentsComponent },
       { path: 'encounters', component: EncountersComponent },

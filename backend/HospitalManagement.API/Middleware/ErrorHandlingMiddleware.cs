@@ -1,5 +1,6 @@
 using MySql.Data.MySqlClient;
 using HospitalManagement.DAL.Exceptions;
+using HospitalManagement.API.AI;
 
 namespace HospitalManagement.API.Middleware;
 
@@ -30,6 +31,12 @@ public sealed class ErrorHandlingMiddleware
                     (StatusCodes.Status400BadRequest, "A referenced record does not exist."),
                 ResourceConflictException =>
                     (StatusCodes.Status409Conflict, "The request conflicts with the current resource state."),
+                AiConfigurationException =>
+                    (StatusCodes.Status503ServiceUnavailable, "AI provider configuration is incomplete."),
+                AiProviderException =>
+                    (StatusCodes.Status502BadGateway, "An AI or document-search provider could not complete the request."),
+                HttpRequestException =>
+                    (StatusCodes.Status502BadGateway, "A configured external service could not be reached."),
                 ArgumentException =>
                     (StatusCodes.Status400BadRequest, "The request contains an invalid value."),
                 NotSupportedException =>

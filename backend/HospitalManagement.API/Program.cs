@@ -11,12 +11,35 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using ModelContextProtocol.AspNetCore;
+using ModelContextProtocol.Server;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
+builder.Services.AddMcpServer()
+    .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
+    .WithToolsFromAssembly();
+builder.Services.AddHttpClient<
+    HospitalManagement.API.AI.IOpenAiAiService,
+    HospitalManagement.API.AI.OpenAiAiService>();
+builder.Services.AddScoped<
+    HospitalManagement.API.AI.IHospitalDataChatService,
+    HospitalManagement.API.AI.HospitalDataChatService>();
+builder.Services.AddSingleton<HospitalManagement.API.AI.AiPendingActionStore>();
+builder.Services.AddScoped<
+    HospitalManagement.API.AI.IHospitalActionService,
+    HospitalManagement.API.AI.HospitalActionService>();
+builder.Services.AddHttpClient("google-video", client => client.Timeout = TimeSpan.FromMinutes(5));
+builder.Services.AddHttpClient("qdrant");
+builder.Services.AddScoped<
+    HospitalManagement.API.AI.IQdrantDocumentService,
+    HospitalManagement.API.AI.QdrantDocumentService>();
+builder.Services.AddSingleton<
+    HospitalManagement.API.AI.IGoogleVideoService,
+    HospitalManagement.API.AI.GoogleVideoService>();
 
 // Configure MySQL connection
 var connectionString = builder.Configuration.GetConnectionString("AdminDatabase")
@@ -177,5 +200,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapMcp("/mcp").RequireAuthorization();
 
 app.Run();
