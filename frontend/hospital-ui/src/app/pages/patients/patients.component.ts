@@ -3,6 +3,7 @@ import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http'
 import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
+import { API_BASE_URL } from '../../core/constants';
 
 interface PatientRecord {
   patientId: number;
@@ -49,7 +50,7 @@ interface PatientList {
 
 type PatientModalMode = 'create' | 'edit' | 'view' | 'delete' | null;
 
-const PATIENTS_API = 'http://localhost:5080/api/patients';
+const PATIENTS_API = `${API_BASE_URL}/patients`;
 
 @Component({
   selector: 'app-patients',

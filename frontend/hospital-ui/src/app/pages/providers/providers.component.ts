@@ -3,6 +3,7 @@ import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http'
 import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
+import { API_BASE_URL } from '../../core/constants';
 
 interface ProviderRecord {
   providerId: number;
@@ -37,7 +38,7 @@ interface ProviderList {
 
 type ProviderModalMode = 'create' | 'edit' | 'view' | 'delete' | null;
 
-const PROVIDERS_API = 'http://localhost:5080/api/providers';
+const PROVIDERS_API = `${API_BASE_URL}/providers`;
 
 @Component({
   selector: 'app-providers',

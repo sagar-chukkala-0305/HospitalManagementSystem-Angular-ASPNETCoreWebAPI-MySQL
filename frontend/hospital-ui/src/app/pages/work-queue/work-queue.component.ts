@@ -4,6 +4,7 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { API_BASE_URL } from '../../core/constants';
 
 interface WorkRequest {
   requestId: number;
@@ -183,7 +184,7 @@ export class WorkQueueComponent implements OnInit {
   error = '';
   message = '';
   form = { patientId: null as number | null, providerId: null as number | null, requestName: '', details: '' };
-  private readonly apiRoot = 'http://localhost:5080/api/work-queues';
+  private readonly apiRoot = `${API_BASE_URL}/work-queues`;
 
   constructor(
     private readonly http: HttpClient,

@@ -4,6 +4,7 @@ import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { API_BASE_URL } from '../../core/constants';
 
 interface ResourceField {
   key: string;
@@ -34,7 +35,7 @@ interface ApiRecord {
 
 type ModalMode = 'create' | 'edit' | 'view' | 'delete' | null;
 
-const API_ROOT = 'http://localhost:5080/api';
+const API_ROOT = API_BASE_URL;
 
 const RESOURCE_DEFINITIONS: Record<string, ResourceDefinition> = {
   users: {

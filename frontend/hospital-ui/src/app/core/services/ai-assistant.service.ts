@@ -1,8 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, TimeoutError, catchError, throwError, timeout } from 'rxjs';
+import { API_BASE_URL } from '../constants';
 
-const API_ROOT = 'http://localhost:5000/api/ai';
+const API_ROOT = API_BASE_URL + '/ai';
 
 export interface AiChatMessage {
   role: 'user' | 'assistant';

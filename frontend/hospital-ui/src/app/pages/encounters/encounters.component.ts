@@ -5,6 +5,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { forkJoin, Observable, of, range } from 'rxjs';
 import { concatMap, map, switchMap, toArray } from 'rxjs/operators';
 import { AuthService } from '../../core/services/auth.service';
+import { API_BASE_URL } from '../../core/constants';
 
 interface EncounterRecord {
   encounterId: number;
@@ -89,7 +90,7 @@ interface EncounterOptions {
 
 type EncounterModalMode = 'create' | 'edit' | 'view' | 'void' | null;
 
-const API_ROOT = 'http://localhost:5080/api';
+const API_ROOT = API_BASE_URL;
 
 @Component({
   selector: 'app-encounters',

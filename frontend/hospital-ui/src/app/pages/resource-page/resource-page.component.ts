@@ -3,6 +3,8 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
+import { API_BASE_URL } from '../../core/constants';
+
 interface ApiRow {
   id?: number;
   fields?: Record<string, unknown>;
@@ -230,17 +232,17 @@ export class ResourcePageComponent implements OnInit {
 
   load(): void {
     const portalId = localStorage.getItem('portalId');
-    let url = `http://localhost:5080/api/${this.endpoint.replace(/^\/+/, '')}`;
+    let url = `${API_BASE_URL}/${this.endpoint.replace(/^\/+/, '')}`;
     if (this.endpoint.startsWith('portal/')) {
-      url = `http://localhost:5080/api/portal-data/${this.resource}`;
+      url = `${API_BASE_URL}/portal-data/${this.resource}`;
     } else if (this.endpoint === 'central/users') {
-      url = 'http://localhost:5080/api/users';
+      url = `${API_BASE_URL}/users`;
     } else if (this.endpoint === 'central/facilities') {
-      url = 'http://localhost:5080/api/facilities';
+      url = `${API_BASE_URL}/facilities`;
     } else if (this.endpoint === 'central/portals') {
-      url = 'http://localhost:5080/api/portals';
+      url = `${API_BASE_URL}/portals`;
     } else if (this.endpoint.startsWith('central/')) {
-      url = `http://localhost:5080/api/admin/resources/${this.resource}`;
+      url = `${API_BASE_URL}/admin/resources/${this.resource}`;
     }
 
     let params = new HttpParams();

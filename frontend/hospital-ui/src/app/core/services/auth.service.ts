@@ -2,9 +2,10 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { BehaviorSubject, Observable, tap } from 'rxjs';
 import { Router } from '@angular/router';
+import { API_BASE_URL } from '../constants';
 
-const API_URL = 'http://localhost:5000/api/auth';
-const API_ROOT = 'http://localhost:5000/api';
+const API_URL = API_BASE_URL + '/auth';
+const API_ROOT = API_BASE_URL;
 
 export interface LoginRequest {
   username: string;

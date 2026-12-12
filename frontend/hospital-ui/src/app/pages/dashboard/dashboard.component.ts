@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Router } from '@angular/router';
+import { API_BASE_URL } from '../../core/constants';
 
 interface DashboardData {
   totalPatients: number | null;
@@ -79,7 +80,7 @@ export class DashboardComponent implements OnInit {
 
     this.loading = true;
     this.error = '';
-    this.http.get<DashboardData>('http://localhost:5080/api/dashboard', { params }).subscribe({
+    this.http.get<DashboardData>(`${API_BASE_URL}/dashboard`, { params }).subscribe({
       next: data => {
         this.dashboardData = data;
         this.loading = false;

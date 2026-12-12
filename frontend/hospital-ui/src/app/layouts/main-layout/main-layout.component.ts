@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
@@ -14,6 +14,31 @@ interface NavigationLink {
 interface NavigationGroup {
   label: string;
   links: NavigationLink[];
+}
+
+interface SpeechRecognitionAlternativeLike {
+  transcript: string;
+}
+
+interface SpeechRecognitionResultLike extends ArrayLike<SpeechRecognitionAlternativeLike> {}
+
+interface SpeechRecognitionEventLike extends Event {
+  results: ArrayLike<SpeechRecognitionResultLike>;
+}
+
+interface SpeechRecognitionLike {
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: Event & { error?: string }) => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  stop(): void;
+}
+
+interface SpeechRecognitionConstructor {
+  new(): SpeechRecognitionLike;
 }
 
 @Component({
@@ -81,6 +106,18 @@ interface NavigationGroup {
           </div>
 
           <div class="topbar-actions">
+            <button
+              *ngIf="speechRecognitionSupported"
+              class="voice-navigation-trigger"
+              type="button"
+              aria-label="Open voice navigation"
+              title="Open voice navigation"
+              (click)="openVoiceDialog()">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="9" y="3" width="6" height="12" rx="3"></rect>
+                <path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"></path>
+              </svg>
+            </button>
             <div class="facility-pill" *ngIf="facilityId">
               <span class="facility-dot"></span>
               <span>Facility {{ facilityId }}</span>
@@ -104,6 +141,54 @@ interface NavigationGroup {
           <span>Hospital Management System</span>
           <span>Secure care operations</span>
         </footer>
+      </div>
+
+      <div
+        class="voice-navigation-backdrop"
+        *ngIf="voiceDialogOpen"
+        (click)="closeVoiceDialog()">
+        <section
+          class="voice-navigation-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="voice-navigation-title"
+          aria-describedby="voice-navigation-description"
+          (click)="$event.stopPropagation()">
+          <button
+            class="voice-navigation-close"
+            type="button"
+            aria-label="Close voice navigation"
+            (click)="closeVoiceDialog()">×</button>
+          <span class="voice-navigation-eyebrow">Voice navigation</span>
+          <h2 id="voice-navigation-title">Open a workspace section</h2>
+          <p id="voice-navigation-description">
+            Say a section name, such as Patients or Appointments. The section opens and loads its default data.
+          </p>
+          <div class="voice-navigation-transcript" aria-live="polite">
+            <span>Recognized command</span>
+            <strong>{{ voiceTranscript || 'Nothing recognized yet' }}</strong>
+          </div>
+          <p
+            class="voice-navigation-feedback"
+            *ngIf="voiceMessage || voiceError"
+            aria-live="polite"
+            [class.voice-navigation-error]="voiceError">
+            {{ voiceError || voiceMessage }}
+          </p>
+          <div class="voice-navigation-actions">
+            <button
+              class="voice-navigation-listen"
+              type="button"
+              [attr.aria-pressed]="voiceListening"
+              (click)="voiceListening ? stopVoiceInput() : startVoiceInput()">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="9" y="3" width="6" height="12" rx="3"></rect>
+                <path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"></path>
+              </svg>
+              {{ voiceListening ? 'Stop listening' : 'Start listening' }}
+            </button>
+          </div>
+        </section>
       </div>
     </div>
   `,
@@ -299,6 +384,109 @@ interface NavigationGroup {
     .menu-toggle svg { width: 18px; height: 18px; stroke: currentColor; stroke-linecap: round; stroke-width: 1.8; }
     .topbar-actions { gap: 19px; }
 
+    .voice-navigation-trigger {
+      display: grid;
+      width: 37px;
+      height: 37px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid #e1e7ef;
+      border-radius: 9px;
+      color: #117d8a;
+      background: #fff;
+    }
+
+    .voice-navigation-trigger:hover,
+    .voice-navigation-trigger:focus-visible { border-color: #bfdfe1; background: #f2fbfb; }
+    .voice-navigation-trigger:focus-visible,
+    .voice-navigation-close:focus-visible,
+    .voice-navigation-listen:focus-visible { outline: 3px solid rgba(22, 138, 152, 0.25); outline-offset: 2px; }
+    .voice-navigation-trigger svg,
+    .voice-navigation-listen svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.7;
+    }
+
+    .voice-navigation-backdrop {
+      position: fixed;
+      z-index: 50;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(15, 31, 48, 0.58);
+    }
+
+    .voice-navigation-dialog {
+      position: relative;
+      width: min(100%, 430px);
+      padding: 32px;
+      border: 1px solid #e1e7ef;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 24px 70px rgba(8, 24, 42, 0.25);
+    }
+
+    .voice-navigation-close {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 50%;
+      color: #647187;
+      background: transparent;
+      font-size: 25px;
+      line-height: 1;
+    }
+
+    .voice-navigation-close:hover { background: #f0f3f7; }
+    .voice-navigation-eyebrow { color: #168a98; font-size: 11px; font-weight: 750; letter-spacing: 1.3px; text-transform: uppercase; }
+    .voice-navigation-dialog h2 { margin: 10px 0 8px; color: #17243b; font-size: 24px; font-weight: 700; letter-spacing: -0.6px; }
+    .voice-navigation-dialog > p { color: #738096; font-size: 13px; line-height: 1.6; }
+
+    .voice-navigation-transcript {
+      display: flex;
+      min-height: 76px;
+      flex-direction: column;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 20px;
+      padding: 13px 15px;
+      border: 1px solid #d8e0ea;
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+
+    .voice-navigation-transcript span { color: #738096; font-size: 11px; font-weight: 650; }
+    .voice-navigation-transcript strong { overflow-wrap: anywhere; color: #17243b; font-size: 14px; font-weight: 600; }
+    .voice-navigation-feedback { margin: 12px 0 0; color: #117d8a !important; }
+    .voice-navigation-feedback.voice-navigation-error { color: #b53339 !important; }
+    .voice-navigation-actions { display: flex; gap: 10px; margin-top: 20px; }
+
+    .voice-navigation-listen {
+      display: inline-flex;
+      min-height: 44px;
+      flex: 1 1 0;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid #c9dfe2;
+      border-radius: 9px;
+      color: #117d8a;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .voice-navigation-listen:hover { background: #e8f5f6; }
+
     .facility-pill {
       display: inline-flex;
       align-items: center;
@@ -396,11 +584,17 @@ interface NavigationGroup {
     }
   `]
 })
-export class MainLayoutComponent implements OnInit {
+export class MainLayoutComponent implements OnInit, OnDestroy {
   currentUser: Record<string, unknown> = {};
   facilityId = localStorage.getItem('facilityId');
   menuOpen = false;
   groups: NavigationGroup[] = [];
+  voiceDialogOpen = false;
+  voiceTranscript = '';
+  voiceListening = false;
+  voiceMessage = '';
+  voiceError = '';
+  private recognition: SpeechRecognitionLike | null = null;
 
   private readonly navigation: NavigationGroup[] = [
     {
@@ -446,8 +640,17 @@ export class MainLayoutComponent implements OnInit {
 
   constructor(
     private readonly authService: AuthService,
-    private readonly router: Router
+    private readonly router: Router,
+    private readonly changeDetector: ChangeDetectorRef
   ) {}
+
+  get speechRecognitionSupported(): boolean {
+    const speechWindow = window as Window & {
+      SpeechRecognition?: SpeechRecognitionConstructor;
+      webkitSpeechRecognition?: SpeechRecognitionConstructor;
+    };
+    return !!(speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition);
+  }
 
   ngOnInit(): void {
     this.currentUser = this.authService.getCurrentUser() as Record<string, unknown>;
@@ -494,7 +697,163 @@ export class MainLayoutComponent implements OnInit {
     this.menuOpen = false;
   }
 
+  openVoiceDialog(): void {
+    this.stopVoiceInput();
+    this.voiceTranscript = '';
+    this.voiceMessage = '';
+    this.voiceError = '';
+    this.voiceDialogOpen = true;
+  }
+
+  startVoiceInput(): void {
+    const speechWindow = window as Window & {
+      SpeechRecognition?: SpeechRecognitionConstructor;
+      webkitSpeechRecognition?: SpeechRecognitionConstructor;
+    };
+    const Recognition = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
+
+    if (!Recognition) {
+      this.voiceError = 'Voice navigation is not supported by this browser.';
+      return;
+    }
+
+    this.stopVoiceInput();
+    this.voiceError = '';
+    this.voiceMessage = 'Listening for a workspace section.';
+    this.voiceTranscript = '';
+
+    const recognition = new Recognition();
+    this.recognition = recognition;
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    this.voiceListening = true;
+
+    recognition.onresult = event => {
+      const transcript = event.results[0]?.[0]?.transcript.trim() ?? '';
+      if (!transcript) {
+        this.voiceError = 'No speech was recognized. Please try again.';
+        this.voiceMessage = '';
+        this.changeDetector.detectChanges();
+        return;
+      }
+
+      this.voiceTranscript = transcript;
+      this.voiceMessage = '';
+      void this.navigateToVoiceSection(transcript);
+      this.changeDetector.detectChanges();
+    };
+
+    recognition.onerror = event => {
+      this.voiceError = event.error === 'not-allowed'
+        ? 'Microphone access was denied. Allow microphone access and try again.'
+        : event.error === 'no-speech'
+          ? 'No speech was detected. Please try again.'
+          : event.error === 'audio-capture'
+            ? 'No microphone was found. Connect a microphone and try again.'
+            : 'Voice navigation failed. Please try again.';
+      this.voiceListening = false;
+      this.changeDetector.detectChanges();
+    };
+
+    recognition.onend = () => {
+      if (this.recognition === recognition) {
+        this.recognition = null;
+        this.voiceListening = false;
+        this.changeDetector.detectChanges();
+      }
+    };
+
+    try {
+      recognition.start();
+    } catch {
+      this.recognition = null;
+      this.voiceListening = false;
+      this.voiceError = 'Could not start voice navigation. Please try again.';
+    }
+  }
+
+  stopVoiceInput(): void {
+    if (this.recognition) {
+      this.recognition.stop();
+      this.recognition = null;
+    }
+    this.voiceListening = false;
+  }
+
+  closeVoiceDialog(): void {
+    this.stopVoiceInput();
+    this.voiceDialogOpen = false;
+  }
+
+  @HostListener('document:keydown.escape')
+  closeVoiceDialogOnEscape(): void {
+    if (this.voiceDialogOpen) this.closeVoiceDialog();
+  }
+
+  ngOnDestroy(): void {
+    this.stopVoiceInput();
+  }
+
   logout(): void {
     this.authService.logout();
+  }
+
+  private async navigateToVoiceSection(transcript: string): Promise<void> {
+    const command = this.normalizeVoiceCommand(transcript);
+    const availableLinks = this.groups.flatMap(group => group.links);
+    const target = availableLinks.find(link => {
+      const candidates = [link.label, link.resource, link.routePath.replace(/\//g, ' ')];
+      return candidates.some(candidate =>
+        this.normalizeVoiceTarget(candidate) === this.normalizeVoiceTarget(command));
+    });
+
+    if (!target) {
+      this.voiceError = `No available section matches "${transcript}". Say the name of a section in the navigation.`;
+      this.changeDetector.detectChanges();
+      return;
+    }
+
+    this.voiceMessage = `Opening ${target.label}...`;
+    this.voiceError = '';
+    this.changeDetector.detectChanges();
+
+    try {
+      const navigated = await this.router.navigateByUrl(target.routePath);
+      if (!navigated) {
+        this.voiceMessage = '';
+        this.voiceError = `Could not open ${target.label}. Please try again.`;
+        this.changeDetector.detectChanges();
+        return;
+      }
+
+      this.closeVoiceDialog();
+    } catch {
+      this.voiceMessage = '';
+      this.voiceError = `Could not open ${target.label}. Please try again.`;
+      this.changeDetector.detectChanges();
+    }
+  }
+
+  private normalizeVoiceCommand(value: string): string {
+    return value
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/^(please\s+)?(show\s+me|navigate\s+to|take\s+me\s+to|open|go\s+to|show)\s+/, '')
+      .replace(/\s+(tab|page|section)$/, '')
+      .trim();
+  }
+
+  private normalizeVoiceTarget(value: string): string {
+    return this.normalizeVoiceCommand(value)
+      .split(' ')
+      .map(word => word.endsWith('ies')
+        ? `${word.slice(0, -3)}y`
+        : word.endsWith('s') && !word.endsWith('ss')
+          ? word.slice(0, -1)
+          : word)
+      .join(' ');
   }
 }

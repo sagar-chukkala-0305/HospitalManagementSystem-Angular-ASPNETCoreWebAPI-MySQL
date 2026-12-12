@@ -4,6 +4,7 @@ import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/cor
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin, Observable } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
+import { API_BASE_URL } from '../../core/constants';
 
 interface AppointmentRecord {
   appointmentId: number;
@@ -70,7 +71,7 @@ interface AppointmentOptions {
 
 type AppointmentModalMode = 'create' | 'edit' | 'view' | 'delete' | null;
 
-const API_ROOT = 'http://localhost:5080/api';
+const API_ROOT = API_BASE_URL;
 
 @Component({
   selector: 'app-appointments',
